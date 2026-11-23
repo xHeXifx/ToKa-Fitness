@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <site-header username="{{ username }}"></site-header>
+
+    {% if error %}
+        <p class="errormsg">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <label>Email Address</label>
+        <input type="email" placeholder="Email" name="email" required>
+
+        <label>Your username</label>
+        <input type="text" placeholder="Username" name="username"required>
+
+        <label>Your password</label>
+        <input type="password" placeholder="Password" name="password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <a href="/login">Already have an account? Login</a>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+</body>
+</html>

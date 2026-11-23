@@ -7,7 +7,23 @@
     <link rel="stylesheet" href="static/style.css">
 </head>
 <body>
-    <site-header username="{{ username }}"></site-header>
+    <site-header
+        username="{{ username }}"
+        user-id="{{ profile.id if profile is defined and profile else '' }}"
+        is-owner="{{ 'true' if is_owner else 'false' }}"
+    ></site-header>
+
+    <main class="profile-page">
+        {% set shown_user = profile if profile is defined and profile else user %}
+        {% if shown_user %}
+            <h2>{{ shown_user.username }}</h2>
+            {% if is_owner %}
+                <p>{{ shown_user.email }}</p>
+            {% endif %}
+        {% else %}
+            <p>User profile not found.</p>
+        {% endif %}
+    </main>
 
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
 </body>

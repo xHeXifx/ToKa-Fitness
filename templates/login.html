@@ -9,6 +9,22 @@
 <body>
     <site-header username="{{ username }}"></site-header>
 
+    {% if error %}
+        <p class="errormsg">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <label>Your username/email</label>
+        <input type="text" placeholder="Username/Email" name="username"required>
+
+        <label>Your password</label>
+        <input type="password" placeholder="Password" name="password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <a href="/signup">No account? Get started with ToKa Fitness</a>
+
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
 </body>
 </html>

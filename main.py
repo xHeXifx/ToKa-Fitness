@@ -1,9 +1,11 @@
-from flask import Flask, render_template, jsonify, request, session, redirect
-from database import Database
+from flask import Flask, render_template, jsonify, request, session, redirect, abort
+from database import db
 import hashlib
 
+from core.auth import registerAuth
+
 app = Flask(__name__)
-db = Database()
+app.secret_key = 'tokafitness 100% secure key'
 
 @app.route("/")
 def renderRoot():
@@ -11,26 +13,6 @@ def renderRoot():
         "index.html",
         username=session.get('username', 'Guest')
     )
-
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if request.method == 'GET':
-        return render_template('login.html')
-
-    username = request.form.get('username')
-    password = request.form.get('password')
-
-    hashed_password = hashlib.sha256(password.encode("utf-8")).hexdigest()
-
-    user = db.loginUser(username)
-
-    if user and user[1] == hashed_password:
-        session['user_id'] = user[0]
-        session['username'] = username
-        return redirect('/')
-
-    return render_template('login.html', error="Invalid username or password")
-
 
 @app.route('/api/posts/add', methods=['POST'])
 def add_post():
@@ -49,8 +31,41 @@ def add_post():
         'post_id': post_id
     }), 201
 
-@app.route("/user/{username}", methods=["GET"])
-def userPage(username):
-    return render_template("user.html") 
+@app.route("/user/me", methods=["GET"])
+def currentUserPage():
+    user_id = session.get('user_id')
+    if user_id is None:
+        return redirect('/login')
 
+    user = db.getUser(user_id=user_id)
+    if user is None:
+        session.clear()
+        return redirect('/login')
+
+    return render_template(
+        "user.html",
+        username=user['username'],
+        user=user,
+        is_owner=True
+    )
+
+
+@app.route("/user/<username>", methods=["GET"])
+def userPage(username):
+    user = db.getUser(username=username)
+    if user is None:
+        abort(404)
+
+    is_owner = session.get('user_id') == user['id']
+
+    return render_template(
+        "user.html",
+        username=session.get('username', 'Guest'),
+        profile=user,
+        is_owner=is_owner
+    )
+
+registerAuth(app)
+
+db._remove_all_test_users()
 app.run(debug=True)

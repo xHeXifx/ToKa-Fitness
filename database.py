@@ -7,8 +7,8 @@ from pprint import pprint
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL,
-    email TEXT NOT NULL,
+    username TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE,
     passHash TEXT NOT NULL
 );
 
@@ -87,14 +87,14 @@ class Database:
         print("Test users removed")
 
 
-    def addPost(self, session, data):
+    def addPost(self, user_id, data):
         cursor = self.con.cursor()
 
         cursor.execute("""
             INSERT INTO posts (user_id, title, content, category)
             VALUES (?, ?, ?, ?)
         """, (
-            session['user_id'],
+            user_id,
             data['title'],
             data['content'],
             data.get('category', 'general')
@@ -114,8 +114,43 @@ class Database:
 
         return cursor.fetchone()
 
+    def getUser(self, user_id=None, username=None):
+        cursor = self.con.cursor()
+
+        if user_id is not None:
+            cursor.execute(
+                "SELECT id, username, email FROM users WHERE id = ?",
+                (user_id,)
+            )
+        elif username is not None:
+            cursor.execute(
+                "SELECT id, username, email FROM users WHERE username = ?",
+                (username,)
+            )
+        else:
+            return None
+
+        user = cursor.fetchone()
+        if not user:
+            return None
+
+        return {
+            "id": user[0],
+            "username": user[1],
+            "email": user[2]
+        }
+
+    def createUser(self, username, email, passwordRaw):
+        cursor = self.con.cursor()
+        passHash = hashlib.sha256(passwordRaw.encode('utf-8')).hexdigest()
+
+        cursor.execute("INSERT INTO users (username, email, passHash) VALUES (?, ?, ?)", (username, email, passHash))
+        self.con.commit()
+        return cursor.lastrowid
+    
+db = Database()
+
 if __name__ == "__main__":
-    db = Database()
     db._remove_all_test_users()
 
     pprint(f"New test user created with id: {db._create_test_user()}")
