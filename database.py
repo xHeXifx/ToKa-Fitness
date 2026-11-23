@@ -112,8 +112,7 @@ class Database:
             (username,)
         )
 
-        user = cursor.fetchone()
-        return user
+        return cursor.fetchone()
 
 if __name__ == "__main__":
     db = Database()

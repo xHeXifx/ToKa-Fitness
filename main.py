@@ -7,7 +7,10 @@ db = Database()
 
 @app.route("/")
 def renderRoot():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        username=session.get('username', 'Guest')
+    )
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -23,6 +26,7 @@ def login():
 
     if user and user[1] == hashed_password:
         session['user_id'] = user[0]
+        session['username'] = username
         return redirect('/')
 
     return render_template('login.html', error="Invalid username or password")
@@ -45,5 +49,8 @@ def add_post():
         'post_id': post_id
     }), 201
 
+@app.route("/user/{username}", methods=["GET"])
+def userPage(username):
+    return render_template("user.html") 
 
-app.run(debug=False)
+app.run(debug=True)
