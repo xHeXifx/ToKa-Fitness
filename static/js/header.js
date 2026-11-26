@@ -14,12 +14,23 @@ class Header extends HTMLElement {
             <header class="site-header">
                 <h1>ToKa Fitness</h1>
                 <nav class="site-nav" aria-label="Main navigation" data-user-id="${userId}" data-is-owner="${isOwner}">
-                    <a href="${profileUrl}">${username}</a>
-                    ${logoutLink}
+                    <div class="plan-pill">
+                        <a href="/settings/plan" class='inter-bold'>FREE PLAN</a>
+                    </div>
+
+                    <div class="userdrop-pill">
+                        <a href="${profileUrl}">${username}</a>
+                    </div>
                 </nav>
             </header>
         `;
     }
 }
+
+/* Notes for header.js 
+To avoid putting comments alll over the js i note here instead.
+
+    - Move logoutLink from its own dedicated button into a dropdown when clicking username.
+*/
 
 customElements.define('site-header', Header);

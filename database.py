@@ -72,6 +72,11 @@ class Database:
         self.con.executescript(SCHEMA)
 
     def _create_test_user(self):
+        """Creates a session temporary user with details:
+            Username: test-{timestamp-of-creation}
+            Email: test@test.com
+            Password: test
+        """
         userName = f"test-{timestamp()}"
         email = "test@test.com"
         password = hashlib.sha256("test".encode("utf-8")).hexdigest()
@@ -82,12 +87,20 @@ class Database:
         return raw.fetchone()
 
     def _remove_all_test_users(self):
+        """Deletes all users beginning with 'test-'"""
         self.con.execute("DELETE FROM users WHERE userName LIKE 'test-%';")
         self.con.commit()
         print("Test users removed")
 
 
     def addPost(self, user_id, data):
+        """Add a post to a user account.
+        
+            Data should contain:
+                title - Post title
+                content - Content of post
+                category - Category, sets to general if none provided.
+        """
         cursor = self.con.cursor()
 
         cursor.execute("""
@@ -105,6 +118,7 @@ class Database:
         return post_id
 
     def loginUser(self, username):
+        """Similar to getUser but provides the entire user row so password verification can be done"""
         cursor = self.con.cursor()
 
         cursor.execute(
@@ -114,7 +128,8 @@ class Database:
 
         return cursor.fetchone()
 
-    def getUser(self, user_id=None, username=None):
+    def getUser(self, user_id=None, username=None) -> dict:
+        """Gets user email, username and id using input fields"""
         cursor = self.con.cursor()
 
         if user_id is not None:
@@ -140,7 +155,8 @@ class Database:
             "email": user[2]
         }
 
-    def createUser(self, username, email, passwordRaw):
+    def createUser(self, username, email, passwordRaw) -> int|None:
+        """Creates a user and returns the userid"""
         cursor = self.con.cursor()
         passHash = hashlib.sha256(passwordRaw.encode('utf-8')).hexdigest()
 
