@@ -1,6 +1,5 @@
-from flask import Flask, render_template, jsonify, request, session, redirect, abort
+from flask import Flask, render_template, jsonify, request, session, redirect, abort, render_template_string
 from database import db
-import hashlib
 
 from core.auth import registerAuth
 
@@ -66,6 +65,23 @@ def userPage(username):
     )
 
 registerAuth(app)
+
+@app.errorhandler(404)
+def notfound(e): # function to handle not existant urls
+    return render_template_string("""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness - No Page</title>
+</head>
+<body>
+    <h1>404 - No Page</h1>
+    <p>Either this url does not exist or is a page that wasnt in the design docs and wasnt worth making (e.g. TOS/Privacy Policy)</p>
+
+    <a style="font-size: large;" href="/">Back to root</a>    
+</body>
+</html>""")
 
 db._remove_all_test_users()
 app.run(debug=True)

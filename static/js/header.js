@@ -11,7 +11,7 @@ class Header extends HTMLElement {
             : '';
 
         const planPill = username !== 'Guest' // hides the FREE PLAN pill if the user isnt logged in.
-            ? '<div class="plan-pill"><a href="/settings/plan" class="inter-bold">FREE PLAN</a></div>'
+            ? '<div class="plan-pill"><a href="/settings#plan" class="inter-bold">FREE PLAN</a></div>'
             : '';
 
         this.innerHTML = `
