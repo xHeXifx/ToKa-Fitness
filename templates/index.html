@@ -12,6 +12,11 @@
 <body>
     <site-header username="{{ username }}"></site-header>
 
+    <div class="page">
+        <site-sidebar></site-sidebar>
+    </div>
+
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
 </body>
 </html>
