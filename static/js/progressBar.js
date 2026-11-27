@@ -1,7 +1,20 @@
 class ProgressBar extends HTMLElement {
     constructor() {
         super()
+        this.render()
+    }
 
+    static get observedAttributes() {
+        return ['min', 'max', 'progress']
+    }
+
+    attributeChangedCallback() {
+        if (this.isConnected) {
+            this.render()
+        }
+    }
+
+    render() {
         const min = Number(this.getAttribute('min') ?? 0)
         const max = Number(this.getAttribute('max') ?? 100)
         const progress = Number(this.getAttribute('progress') ?? 0)

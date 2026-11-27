@@ -5,6 +5,14 @@ import hashlib
 from pprint import pprint
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    goal TEXT NOT NULL,
+    target INTEGER NOT NULL,
+    progress INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
@@ -86,6 +94,33 @@ class Database:
         raw = self.con.execute("SELECT id FROM users WHERE username = ?", (userName,))
         return raw.fetchone()
 
+    def _create_test_posts(self, user_id=None):
+        """Creates a few sample posts and returns their IDs."""
+        if user_id is None:
+            user = self.con.execute("SELECT id FROM users LIMIT 1").fetchone()
+            if user is None:
+                user = self._create_test_user()
+            user_id = user[0]
+
+        sample_posts = (
+            ("Morning workout", "A 30-minute cardio session to start the day.", "cardio"),
+            ("Strength training", "Completed three sets of squats and deadlifts.", "strength"),
+            ("Recovery day", "Light stretching and a 20-minute walk.", "recovery"),
+        )
+
+        cursor = self.con.cursor()
+        post_ids = []
+
+        for title, content, category in sample_posts:
+            cursor.execute("""
+                INSERT INTO posts (user_id, title, content, category)
+                VALUES (?, ?, ?, ?)
+            """, (user_id, title, content, category))
+            post_ids.append(cursor.lastrowid)
+
+        self.con.commit()
+        return post_ids
+
     def _remove_all_test_users(self):
         """Deletes all users beginning with 'test-'"""
         self.con.execute("DELETE FROM users WHERE userName LIKE 'test-%';")
@@ -162,7 +197,60 @@ class Database:
 
         cursor.execute("INSERT INTO users (username, email, passHash) VALUES (?, ?, ?)", (username, email, passHash))
         self.con.commit()
-        return cursor.lastrowid
+        newUserID = cursor.lastrowid
+
+        # Create 3 sample goals for sake of testing
+        goals = (
+            ("MOVEMENT", 60, 0),
+            ("NUTRITION", 1000, 0),
+            ("HYDRATION", 2, 0)
+        )
+
+        for goal, target, progress in goals:
+            cursor.execute("""
+                INSERT INTO goals (user_id, goal, target, progress)
+                VALUES (?, ?, ?, ?)
+            """, (newUserID, goal, target, progress))
+
+        self.con.commit()
+        return newUserID
+
+
+    def getRandomPost(self):
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        postData = cur.execute(
+            "SELECT * FROM posts ORDER BY RANDOM() LIMIT 1"
+        ).fetchone()
+
+        if postData is None:
+            return None
+
+        userData = cur.execute(
+            "SELECT username FROM users WHERE id = ?",
+            (postData["user_id"],)
+        ).fetchone()
+
+        return {
+            "id": postData["id"],
+            "user_id": postData["user_id"],
+            "title": postData["title"],
+            "content": postData["content"],
+            "category": postData["category"],
+            "posterName": userData["username"] if userData else None,
+        }
+
+    def fetchUserGoals(self, user_id):
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        goals = cur.execute(
+            "SELECT * FROM goals WHERE user_id = ?",
+            (user_id,)
+        ).fetchall()
+
+        return goals
     
 db = Database()
 
@@ -170,3 +258,4 @@ if __name__ == "__main__":
     db._remove_all_test_users()
 
     pprint(f"New test user created with id: {db._create_test_user()}")
+    pprint(f"Sample posts created with ids: {db._create_test_posts()}")

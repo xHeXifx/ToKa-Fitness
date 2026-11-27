@@ -15,6 +15,7 @@
     <div class="page">
         <site-sidebar></site-sidebar>
 
+        <div class="content-area">
         <main class="overview">
             <div class="overview-hero">
                 <p style="color: #D5F45A;">MONDAY, 23 NOVEMBER</p>
@@ -48,39 +49,146 @@
             <div class="overview-stat overview-stat-movement">
                 <p>MOVEMENT</p>
 
-                <h1>[x] min</h1>
-                <p class="sidenote">of 60 min daily goal</p>
+                <h1 id="movement-progress">0 min</h1>
+                <p id="movement-target" class="sidenote">of 60 min daily goal</p>
 
-                <progress-bar></progress-bar>
+                <progress-bar id="movement-bar" max="60" progress="0"></progress-bar>
             </div>
 
             <div class="overview-stat overview-stat-nutrition">
                 <p>NUTRITION</p>
                 
-                <h1> [x] kcal</h1>
-                <p class="sidenote">of 1000 kcal planned</p> <!-- Changed from 2200 in plan as for making the progress bar 1000 will be easier-->
+                <h1 id="nutrition-progress">0 kcal</h1>
+                <p id="nutrition-target" class="sidenote">of 1000 kcal planned</p>
             
-                <progress-bar></progress-bar>
+                <progress-bar id="nutrition-bar" max="1000" progress="0"></progress-bar>
             </div>
 
             <div class="overview-stat overview-stat-hydration">
                 <p>HYDRATION</p>
 
-                <h1>[x]L</h1>
-                <p class="sidenote">of 2L daily goal</p> <!-- Again from 2.5 > 2 L to make progress bar calc easier -->
+                <h1 id="hydration-progress">0L</h1>
+                <p id="hydration-target" class="sidenote">of 2L daily goal</p>
 
-                <progress-bar max="2" progress="0.5"></progress-bar> <!-- example data kept here so i dont forget how to pass the values.. -->
+                <progress-bar id="hydration-bar" max="2" progress="0"></progress-bar>
             </div>
 
-            <h1>On your schedule</h1>
+            <h1 class="overview-schedule-title">On your schedule</h1>
 
-            <section class="overview-schedule"></section>
-            <aside class="overview-community"></aside>
+            <section class="overview-schedule">
+                <div class="schedule-entry">
+                    <h1 class="schedule-num">01</h1>
+                    <h3 class="inter-bold">Upper body strength</h3>
+                    <p class="schedule-detail">45 min / 4 exercises / Gym</p>
+
+                    <p class="inter-norm schedule-time">18:00</p>
+                </div>
+            </section>
+            
+            <aside class="overview-community">
+                <p style="color: #526358">FROM THE COMMUNITY</p>
+
+                <p id="community-content" style="font-size: x-large;">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+
+                <p id="community-author" class="sidenote">James. W  ●  Motivation</p> <!-- Bullet fetched with ALT + Num7 -->
+
+                <a href="/community" class="inter-bold" style="text-decoration: none; color: black;">Find your people -></a>
+            </aside>
         </main>
+
+        <site-footer></site-footer>
+        </div>
     </div>
 
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
     <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
     <script src="{{ url_for('static', filename='js/progressBar.js') }}"></script>
+    <script>
+        async function setGoalData() {
+            try {
+                const response = await fetch("/api/user/get_goals");
+
+                if (!response.ok) {
+                    throw new Error(`Response status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.status !== "ok" || !Array.isArray(result.goals)) {
+                    throw new Error(result.error || "No goals found");
+                }
+
+                const goalConfig = {
+                    MOVEMENT: {
+                        progress: "movement-progress",
+                        target: "movement-target",
+                        bar: "movement-bar",
+                        progressLabel: value => `${value} min`,
+                        targetLabel: value => `of ${value} min daily goal`
+                    },
+                    NUTRITION: {
+                        progress: "nutrition-progress",
+                        target: "nutrition-target",
+                        bar: "nutrition-bar",
+                        progressLabel: value => `${value} kcal`,
+                        targetLabel: value => `of ${value} kcal planned`
+                    },
+                    HYDRATION: {
+                        progress: "hydration-progress",
+                        target: "hydration-target",
+                        bar: "hydration-bar",
+                        progressLabel: value => `${value}L`,
+                        targetLabel: value => `of ${value}L daily goal`
+                    }
+                };
+
+                for (const goal of result.goals) {
+                    const config = goalConfig[goal.goal];
+                    if (!config) continue;
+
+                    document.getElementById(config.progress).textContent = config.progressLabel(goal.progress);
+                    document.getElementById(config.target).textContent = config.targetLabel(goal.target);
+
+                    const bar = document.getElementById(config.bar);
+                    bar.setAttribute("max", goal.target);
+                    bar.setAttribute("progress", goal.progress);
+                }
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+        
+        async function setHighlightPost() {
+            try {
+                const response = await fetch("/api/posts/highlight");
+
+                if (!response.ok) {
+                    throw new Error(`Response status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.status !== "ok" || !result.post) {
+                    throw new Error(result.error || "No highlighted post found");
+                }
+
+                document.getElementById("community-content").textContent = result.post.content;
+                document.getElementById("community-author").textContent =
+                    `${result.post.posterName || "Anonymous"}  ●  ${result.post.category || "Community"}`;
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                await setHighlightPost();
+                await setGoalData();
+            } catch (error) {
+                console.error(error.message);
+            }
+        });
+    </script>
 </body>
 </html>

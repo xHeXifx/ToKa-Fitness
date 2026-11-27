@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, request, session, redirect, a
 from database import db
 
 from core.auth import registerAuth
+from core.posts import registerPosts
 
 app = Flask(__name__)
 app.secret_key = 'tokafitness 100% secure key'
@@ -12,23 +13,6 @@ def renderRoot():
         "index.html",
         username=session.get('username', 'Guest')
     )
-
-@app.route('/api/posts/add', methods=['POST'])
-def add_post():
-    if 'user_id' not in session:
-        return jsonify({'error': 'Login required'}), 401
-
-    data = request.get_json()
-
-    if not data or not data.get('title') or not data.get('content'):
-        return jsonify({'error': 'Title and content are required'}), 400
-
-    post_id = db.addPost(session['user_id'], data)
-
-    return jsonify({
-        'message': 'Post created successfully',
-        'post_id': post_id
-    }), 201
 
 @app.route("/user/me", methods=["GET"])
 def currentUserPage():
@@ -64,7 +48,32 @@ def userPage(username):
         is_owner=is_owner
     )
 
+@app.route("/api/user/get_goals", methods=['GET'])
+def getUserGoals():
+    if 'user_id' not in session:
+        return jsonify({"error": "Login required"}), 401
+
+    userID = session['user_id']
+    goalsRow = db.fetchUserGoals(userID)
+    jsonRes = []
+
+    for row in goalsRow:
+        jsonRes.append({
+            "id": row['id'],
+            "goal": row['goal'],
+            "target": row['target'],
+            "progress": row['progress']
+        })
+
+    return jsonify({
+        "status": "ok",
+        "goals": jsonRes
+    })
+
+
+# to save space here we store big routes in core/ and register here
 registerAuth(app)
+registerPosts(app)
 
 @app.errorhandler(404)
 def notfound(e): # function to handle not existant urls
