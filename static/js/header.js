@@ -18,6 +18,8 @@ class Header extends HTMLElement {
             <header class="site-header">
                 <h1 style="display: flex; align-items: center;"><span style="font-size: 45px;">ToKa</span> <span style="margin-left: 15px; transform: translateY(5px);" class="inter-norm">Fitness</span></h1>
                 <nav class="site-nav" aria-label="Main navigation" data-user-id="${userId}" data-is-owner="${isOwner}">
+                    <a href='/help' style=" font-family: "Inter", sans-serif; font-optical-sizing: auto; font-style: normal; font-weight: normal;">Help & Support</a>
+                
                     ${planPill}
 
                     <div class="userdrop-pill">

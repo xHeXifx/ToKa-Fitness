@@ -150,7 +150,7 @@ site-sidebar {
     padding: 12px 8px 8px;
     box-sizing: border-box;
     border-radius: 8px;
-    background: #181d20;
+    background: #172D26;
     color: #f7f8f4;
     overflow: hidden;
 }
@@ -206,6 +206,30 @@ site-sidebar {
     border-radius: 10px;
 }
 
+.overview-stat * {
+    margin-left: 20px;
+}
+
+.overview-stat progress-bar {
+    position: static;
+    display: block;
+    flex: 0 0 auto;
+    margin-top: auto;
+    margin-right: 20px !important;
+    margin-bottom: 20px;
+    margin-left: 20px !important;
+}
+
+.overview-stat progress-bar div {
+    margin: 0 !important;
+}
+
+.overview-stat h1,
+.overview-stat .sidenote {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
 .overview-hero {
     grid-column: 1 / 4;
     grid-row: 1;
@@ -236,13 +260,43 @@ site-sidebar {
     background: #E6EDD9;
 }
 
+.overview-week * {
+    margin-left: 20px;
+}
+
 .overview-stat {
+    position: relative;
+    min-height: 118px;
     grid-row: 2;
     background: #ffffff;
+    display: flex;
+    flex-direction: column;
 }
 
 .overview-stat-movement {
     grid-column: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.overview-stat-movement progress-bar {
+    position: static;
+    display: block;
+    flex: 0 0 auto;
+    margin-top: auto;
+    margin-right: 20px !important;
+    margin-bottom: 20px;
+    margin-left: 20px !important;
+}
+
+.overview-stat-movement progress-bar div {
+    margin: 0 !important;
+}
+
+.overview-stat-movement h1,
+.overview-stat-movement .sidenote {
+    margin-top: 0;
+    margin-bottom: 10px;
 }
 
 .overview-stat-nutrition {
@@ -263,4 +317,37 @@ site-sidebar {
     grid-column: 4;
     grid-row: 3;
     background: #ffffff;
+}
+
+.primary-button {
+    background-color: #D5F45A;
+    border-radius: 15px;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+
+.week-days {
+    display: grid;
+    grid-template-columns: repeat(7, 36px);
+    grid-template-rows: repeat(1, 1fr);
+    gap: 10px;
+    justify-content: start;
+}
+
+.week-days div {
+    background-color: #D4DEC9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    width: 36px;
+    height: 43px;
+}
+
+.sidenote {
+    color: #526358;
+    font-weight: normal;
+    font-size: small;
 }

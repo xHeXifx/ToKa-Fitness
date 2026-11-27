@@ -23,14 +23,56 @@
                 <p style="color: darkgray;">Today: upper body strength + balanced nutrition</p>
 
                 <button 
-                style="background-color: #D5F45A; border-radius: 15px; border: none; width: 200px; height:40px; text-align: left;" class="inter-bold">
+                style="width: 200px; height:40px;" class="inter-bold primary-button">
                 View today's plan -></button>
             </div>
-            <aside class="overview-week"></aside>
+            <aside class="overview-week" style="position: relative;">
+                <p style="color: #526358">YOUR WEEK, SO FAR</p>
 
-            <div class="overview-stat overview-stat-movement"></div>
-            <div class="overview-stat overview-stat-nutrition"></div>
-            <div class="overview-stat overview-stat-hydration"></div>
+                <h1>[x] of [x]</h1>
+                <p>workouts completed</p>
+
+                <div class="week-days">
+                    <div class="div1">M</div>
+                    <div class="div2">T</div>
+                    <div class="div3">W</div>
+                    <div class="div4">T</div>
+                    <div class="div5">F</div>
+                    <div class="div6">S</div>
+                    <div class="div7">S</div>
+                </div>
+    
+                <p class="sidenote" style="position: absolute; bottom: 0;">Lorem ipsum dolor sit amet</p>
+            </aside>
+
+            <div class="overview-stat overview-stat-movement">
+                <p>MOVEMENT</p>
+
+                <h1>[x] min</h1>
+                <p class="sidenote">of 60 min daily goal</p>
+
+                <progress-bar></progress-bar>
+            </div>
+
+            <div class="overview-stat overview-stat-nutrition">
+                <p>NUTRITION</p>
+                
+                <h1> [x] kcal</h1>
+                <p class="sidenote">of 1000 kcal planned</p> <!-- Changed from 2200 in plan as for making the progress bar 1000 will be easier-->
+            
+                <progress-bar></progress-bar>
+            </div>
+
+            <div class="overview-stat overview-stat-hydration">
+                <p>HYDRATION</p>
+
+                <h1>[x]L</h1>
+                <p class="sidenote">of 2L daily goal</p> <!-- Again from 2.5 > 2 L to make progress bar calc easier -->
+
+                <progress-bar max="2" progress="0.5"></progress-bar> <!-- example data kept here so i dont forget how to pass the values.. -->
+            </div>
+
+            <h1>On your schedule</h1>
 
             <section class="overview-schedule"></section>
             <aside class="overview-community"></aside>
@@ -39,5 +81,6 @@
 
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
     <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/progressBar.js') }}"></script>
 </body>
 </html>
