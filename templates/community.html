@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <site-header username="{{ username }}"></site-header>
+
+    <div class="page">
+        <site-sidebar></site-sidebar>
+
+        <div class="content-area">
+        <main class="community">
+            <p class="sidenote">YOUR WELLBEING / COMMUNITY</p>
+            <h1 class="inter-bold">Better, together</h1>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+
+            
+            <div class="community-main-area">
+                <div class="community-post-box">
+                    <input type="text" placeholder="What's helping you feel stronger today?">
+                    <input type="submit" value="+ Create post"></input>
+                </div>
+
+                <div class="community-post-list">
+                    <div class="community-post-filters">
+                        <button active>All posts</button>
+                        <button>Questions</button>
+                        <button>Meals</button>
+                        <button>Motivation</button>
+                    </div>
+
+                    <div class="community-posts">
+                        <div class="community-post">
+                            <p class="sidenote">QUESTION / TRAINING</p>
+
+                            <h3>How do you stay consistent on busy weeks?</h3>
+                            <p class="sidenote">James Williams • 2 hours ago</p>
+
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore. Ut enim ad minim veniam, quis nostrud exercitation.</p>
+
+                            <div class="post-interactions">
+                                <button><span class='heart-symbol'></span></button>
+                                <p>24 supporters</p>
+                                <p>8 replies</p>
+                                <p>Save</p>
+
+                                <p>Report</p>
+                            </div>
+
+                            <div class="post-replies">
+                                <p class="sidenote">Alex R. • Community member</p>
+                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.</p>
+
+                                <p class="sidenote">Write a reply...</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="community-side-quote">
+                    <h2>LOREM IPSUM DOLOR SIT AMET.</h2>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing alit. Sed do eiusmod tempor.</p>
+
+                    <a class="inter-bold" href="/legal/guidelines">Explore community guidelines -></a>
+                </div>
+                
+                <div class="community-side-links">
+                    <h3>Find your conversation</h3>
+
+                    <p class="inter-bold">Getting started</p>
+                    <p class="sidenote">[x] conversations</p>
+
+                    <p class="inter-bold">Meal inspiration</p>
+                    <p class="sidenote">[x] conversations</p>
+
+                    <p class="inter-bold">Small wins</p>
+                    <p class="sidenote">[x] conversations</p>
+                </div>
+                
+                <div class="community-side-support">
+                    <h3>A safe space to grow.</h3>
+
+                    <p>Be kind. Respect different journeys. Avoid sharing personal health details you'd rather keep private.</p>
+                    <p>See something that isn't right? Report it. Our moderation team reviews flagged content.</p>
+
+                    <a style="color: #D5F45A">Get Support -></a> <!-- TODO: PUT HREF -->
+                </div>
+            </div>
+
+
+        </main>
+
+        <site-footer></site-footer>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+</body>
+</html>

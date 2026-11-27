@@ -106,6 +106,9 @@ class Database:
             ("Morning workout", "A 30-minute cardio session to start the day.", "cardio"),
             ("Strength training", "Completed three sets of squats and deadlifts.", "strength"),
             ("Recovery day", "Light stretching and a 20-minute walk.", "recovery"),
+            ("Good motivation", "Idk stay motivated cause like if you dont bruh thats trash", "motivation"),
+            ("You got this", "I remember once time when arngren sold a hoverpod, i really wanted that..", "motivation"),
+            ("I might go back to plants vs zombies", "Why? So the peashooter has many forms: fire, ice, electric, shoot, even shadow. But recently there's been new mods that really need to be added to the game. So there's three and the first one is bendy, he shoots wrenches, look at this. Oh that's sick, but why not ink? Dude wait, that's actually a good idea, but look at this one. Oh they should actually add that. Yeah, the game would go viral but look at this, it's John Pork. What? I'm just kidding, actually look at this one. Is that an enderman? Yeah, it's an ender pea, it shoots minecraft blocks", "general")
         )
 
         cursor = self.con.cursor()
@@ -127,6 +130,10 @@ class Database:
         self.con.commit()
         print("Test users removed")
 
+    def _remove_test_posts(self):
+        self.con.execute("DELETE FROM posts;")
+        self.con.commit()
+        print("All posts removed")
 
     def addPost(self, user_id, data):
         """Add a post to a user account.
@@ -221,7 +228,7 @@ class Database:
         cur.row_factory = sqlite3.Row
 
         postData = cur.execute(
-            "SELECT * FROM posts ORDER BY RANDOM() LIMIT 1"
+            "SELECT * FROM posts WHERE category == 'motivation' ORDER BY RANDOM() LIMIT 1;"
         ).fetchone()
 
         if postData is None:
@@ -256,6 +263,7 @@ db = Database()
 
 if __name__ == "__main__":
     db._remove_all_test_users()
+    db._remove_test_posts()
 
     pprint(f"New test user created with id: {db._create_test_user()}")
     pprint(f"Sample posts created with ids: {db._create_test_posts()}")

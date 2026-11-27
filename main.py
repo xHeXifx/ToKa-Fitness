@@ -14,6 +14,10 @@ def renderRoot():
         username=session.get('username', 'Guest')
     )
 
+@app.route("/community")
+def renderCommunity():
+    return render_template("community.html", username=session.get('username', 'Guest'))
+
 @app.route("/user/me", methods=["GET"])
 def currentUserPage():
     user_id = session.get('user_id')
@@ -93,4 +97,9 @@ def notfound(e): # function to handle not existant urls
 </html>""")
 
 db._remove_all_test_users()
+db._remove_test_posts()
+
+db._create_test_user()
+db._create_test_posts()
+
 app.run(debug=True)
