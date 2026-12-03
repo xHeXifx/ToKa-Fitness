@@ -4,15 +4,30 @@ class Sidebar extends HTMLElement {
 
         const pageNum = this.getAttribute("pageNum");
 
+        console.log(pageNum)
+
+        let oneActive = '';
+        let twoActive = '';
+        let threeActive = '';
+        let fourActive = '';
+        let fiveActive = '';
+
         switch (pageNum) {
             case "1":
-            const oneActive = 'active';
-            const twoActive = '';
-            const threeActive = '';
-            const fourActive = '';
-            const fiveActive = '';
+                oneActive = 'active';
                 break;
-        
+            case "2":
+                twoActive = 'active';
+                break;
+            case "3":
+                threeActive = 'active';
+                break;
+            case "4":
+                fourActive = 'active';
+                break;
+            case "5":
+                fiveActive = 'active';
+                break;
             default:
                 break;
         }

@@ -491,11 +491,11 @@ site-footer {
 
 .community-main-area {
     display: grid;
-    grid-template-columns: minmax(440px, 510px) 260px;
+    grid-template-columns: minmax(440px, 1fr) 260px;
     grid-template-rows: 62px 128px 128px 180px;
     column-gap: 16px;
     row-gap: 16px;
-    max-width: 786px;
+    width: 100%;
     margin: 0;
 }
 

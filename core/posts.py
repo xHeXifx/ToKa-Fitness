@@ -19,6 +19,25 @@ def registerPosts(app: Flask):
             'post_id': post_id
         }), 201
 
+    @app.route("/api/posts/get")
+    def get_posts():
+        if 'user_id' not in session:
+            return jsonify({'error': 'Login required'}), 401
+
+        offset = request.args.get("offset", 0)
+        
+        posts = db.getPosts(session['user_id'], offset)
+
+
+        # unlike getHighlightPost we dont need the if posts check
+        # db.getPosts returns either the posts or None so either way
+        # the frontend gets a valid response.
+        return jsonify({
+            "status": "ok",
+            "posts": posts
+        })
+
+        
     @app.route('/api/posts/highlight', methods=['GET'])
     def getHighlightPost():
         """ 'Highlight Post' is one that appears in the home page under FROM THE COMMUNITY """

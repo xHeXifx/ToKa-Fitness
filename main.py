@@ -3,12 +3,16 @@ from database import db
 
 from core.auth import registerAuth
 from core.posts import registerPosts
+from core.community import registerCommunity
 
 app = Flask(__name__)
 app.secret_key = 'tokafitness 100% secure key'
 
 @app.route("/")
 def renderRoot():
+    if not session.get("username", None):
+        return redirect("/login")
+
     return render_template(
         "index.html",
         username=session.get('username', 'Guest')
@@ -78,6 +82,7 @@ def getUserGoals():
 # to save space here we store big routes in core/ and register here
 registerAuth(app)
 registerPosts(app)
+registerCommunity(app)
 
 @app.errorhandler(404)
 def notfound(e): # function to handle not existant urls
@@ -95,11 +100,5 @@ def notfound(e): # function to handle not existant urls
     <a style="font-size: large;" href="/">Back to root</a>    
 </body>
 </html>""")
-
-db._remove_all_test_users()
-db._remove_test_posts()
-
-db._create_test_user()
-db._create_test_posts()
 
 app.run(debug=True)

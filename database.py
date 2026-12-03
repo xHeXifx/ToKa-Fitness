@@ -159,6 +159,16 @@ class Database:
         post_id = cursor.lastrowid
         return post_id
 
+    def getPosts(self, user_id, offset: int = 0): # user_id is passed so we dont return posts the user themself sent
+        cursor = self.con.cursor()
+        cursor.row_factory = sqlite3.Row
+
+        cursor.execute("SELECT * FROM posts WHERE user_id != ? LIMIT 5 OFFSET ?;", (user_id, offset))
+
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
+
+
     def loginUser(self, username):
         """Similar to getUser but provides the entire user row so password verification can be done"""
         cursor = self.con.cursor()
