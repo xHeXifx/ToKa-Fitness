@@ -27,7 +27,16 @@ def registerPosts(app: Flask):
         offset = request.args.get("offset", 0)
         
         posts = db.getPosts(session['user_id'], offset)
+        for post in posts:
+            usr = db.getUser(post.get("user_id", None))
+            post["user"] = usr
+            replies = db.getReplies(post.get("id"))
 
+            for reply in replies:
+                reply_user = db.getUser(reply.get("user_id", None))
+                reply["user"] = reply_user
+
+            post["replies"] = replies
 
         # unlike getHighlightPost we dont need the if posts check
         # db.getPosts returns either the posts or None so either way
@@ -37,6 +46,28 @@ def registerPosts(app: Flask):
             "posts": posts
         })
 
+    @app.route("/api/posts/reply/<int:postID>", methods=["POST"])
+    def replyPost(postID):
+        if 'user_id' not in session:
+            return jsonify({"error": "Login required"}), 401
+
+        data = request.get_json(silent=True) or {}
+        content = (data.get("reply") or "").strip()
+
+        if not content:
+            return jsonify({"error": "Reply content is required"}), 400
+
+        user_id = session.get("user_id", None)
+
+        replyId = db.addReply(user_id, postID, content)
+
+        return jsonify({"status": "ok", "replyID": replyId})
+
+    @app.route("/api/posts/replies/<post_id>")
+    def getReplies(post_id):
+        replies = db.getReplies(post_id)
+
+        return jsonify({"status": "ok", "replies": replies})
         
     @app.route('/api/posts/highlight', methods=['GET'])
     def getHighlightPost():

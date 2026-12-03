@@ -71,6 +71,13 @@ CREATE TABLE IF NOT EXISTS workout_exercises (
         REFERENCES completed_workouts(id)
 );
 
+CREATE TABLE IF NOT EXISTS post_replies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    likes INTEGER NOT NULL DEFAULT 0
+);
 """
 
 class Database:
@@ -158,6 +165,22 @@ class Database:
         self.con.commit()
         post_id = cursor.lastrowid
         return post_id
+
+    def addReply(self, userid, postid, replyContent):
+        cursor = self.con.cursor()
+
+        cursor.execute("INSERT INTO post_replies (user_id, post_id, content) VALUES (?, ?, ?)", (userid, postid, replyContent))
+        self.con.commit()
+        return cursor.lastrowid
+
+    def getReplies(self, postid):
+        cursor = self.con.cursor()
+        cursor.row_factory = sqlite3.Row
+
+        cursor.execute("SELECT * FROM post_replies WHERE post_id == ?", (postid,))
+
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
 
     def getPosts(self, user_id, offset: int = 0): # user_id is passed so we dont return posts the user themself sent
         cursor = self.con.cursor()

@@ -25,7 +25,7 @@
                     <input type="submit" value="+ Create post"></input>
                 </div>
 
-                <div class="community-post-list">
+                <div class="community-post-list" id="posts-list">
                     <div class="community-post-filters">
                         <button active>All posts</button>
                         <button>Questions</button>
@@ -57,7 +57,6 @@
 
                                 <p class="sidenote">Write a reply...</p>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -104,7 +103,133 @@
     <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
 
     <script>
+        function timeAgo(timestamp) { // Parts of this function were taken from stackoverflow. Open exam i assume this is allowed
+            const parts = timestamp.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+
+            if (!parts) return 'unknown';
+
+            const date = new Date(
+                Number(parts[1]),
+                Number(parts[2]) - 1,
+                Number(parts[3]),
+                Number(parts[4]),
+                Number(parts[5]),
+                Number(parts[6])
+            );
+
+            let difference = Date.now() - date.getTime();
+            if (!Number.isFinite(difference)) return 'unknown';
+
+            difference = Math.max(0, difference);
+
+            if (difference < 5 * 1000) return 'just now';
+            if (difference < 90 * 1000) return 'moments ago';
+
+            const minutes = Math.floor(difference / (60 * 1000));
+            if (minutes < 60) {
+                return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+            }
+
+            const hours = Math.floor(difference / (60 * 60 * 1000));
+            if (hours < 24) {
+                return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+            }
+
+            const days = Math.floor(difference / (24 * 60 * 60 * 1000));
+            return `${days} day${days === 1 ? '' : 's'} ago`;
+        }
+    
+        async function setPosts() {
+            try {
+                const response = await fetch("/api/posts/get");
+
+                if (!response.ok) {
+                    throw new Error(`Response status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log(result)
+
+                if (result.status !== "ok" || !Array.isArray(result.posts)) {
+                    throw new Error(result.error || "No posts found");
+                }
+
+                const postsContainer = document.querySelector(".community-posts");
+                postsContainer.innerHTML = "";
+
+                result.posts.forEach((post) => {
+                    const replies = Array.isArray(post.replies) ? post.replies : [];
+                    const replyPreview = replies.length > 0
+                        ? replies.slice(0, 3).map((reply) => {
+                            const replyAuthor = reply.user?.username || "Community member";
+                            return `
+                                <div class="post-reply">
+                                    <p class="sidenote">${replyAuthor}</p>
+                                    <p>${reply.content}</p>
+                                </div>
+                            `;
+                        }).join("")
+                        : '<p class="sidenote">No replies yet. Be the first to reply.</p>';
+
+                    const div = document.createElement("div");
+                    div.className = "community-post";
+
+                    div.innerHTML = `
+                        <p class="sidenote">${post.category.toUpperCase()}</p>
+
+                        <h3>${post.title}</h3>
+                        <p class="sidenote"> ${post.user.username} • ${timeAgo(post.created_at)}</p>
+
+                        <p>${post.content}</p>
+
+                        <div class="post-interactions">
+                            <button><span class='heart-symbol'></span></button>
+                            <p>${post.likes} supporters</p>
+                            <p>${replies.length} repl${replies.length === 1 ? "y" : "ies"}</p>
+                            <p>Save</p>
+                            <p>Report</p>
+                        </div>
+
+                        <div class="post-replies">
+                            ${replyPreview}
+                            <input type="text" style="border: 0; margin-top: -30px;" placeholder="Write a reply..." class="sidenote"
+                                onkeydown="if (event.key === 'Enter' && this.value.trim()) { event.preventDefault(); sendReply(${post.id}, this.value, this); }">
+                            </input>
+                        </div>
+                    `;
+
+                    postsContainer.appendChild(div);
+                });
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+
+        async function sendReply(postID, reply, inputElement) {
+            try {
+                const response = await fetch(`/api/posts/reply/${postID}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ reply })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Response status: ${response.status}`);
+                }
+
+                if (inputElement) inputElement.value = "";
+                await setPosts();
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
         
+        document.addEventListener("DOMContentLoaded", async () => {
+            await setPosts();
+        })
+
     </script>
 </body>
 </html>
