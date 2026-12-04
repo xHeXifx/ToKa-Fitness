@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <site-header username="{{ username }}"></site-header>
+
+    <div class="page">
+        <site-sidebar pageNum="3"></site-sidebar>
+
+        <div class="content-area">
+            <main class="community">
+                <p class="sidenote">YOUR WELLBEING / COMMUNITY</p>
+                <h1 class="inter-bold">Post #{{ post.id }}</h1>
+                <p>Read the full post and continue the conversation.</p>
+
+                <div class="community-main-area community-single-main">
+                    <div class="community-post-list community-single-list">
+                        <div class="community-posts">
+                            <div class="community-post">
+                                <p class="sidenote">{{ post.category.upper() }}</p>
+
+                                <h3>{{ post.title }}</h3>
+                                <p class="sidenote">{{ post.user.username }} • <span id="post-created-at">{{ post.created_at }}</span></p>
+
+                                <p>{{ post.content }}</p>
+
+                                <div class="post-interactions">
+                                    <button id="like-button"><span class="heart-symbol {% if user_liked %}liked{% endif %}" id="heart-{{ post.id }}"></span></button>
+                                    <p id="support-count-{{ post.id }}">{{ post.likes }} supporters</p>
+                                    <p id="reply-count">{{ replies|length }} repl{% if replies|length == 1 %}y{% else %}ies{% endif %}</p>
+                                    <p><a class="post-open-link" href="/community">Back to community</a></p>
+                                    <p>Report</p>
+                                </div>
+
+                                <div class="post-replies" id="post-replies">
+                                    {% if replies %}
+                                        {% for reply in replies %}
+                                            <div class="post-reply">
+                                                <p class="sidenote">{{ reply.user.username }}</p>
+                                                <p>{{ reply.content }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="sidenote">No replies yet. Be the first to reply.</p>
+                                    {% endif %}
+
+                                    <input id="reply-input" type="text" style="border: 0; margin-top: 6px; width: 100%;" placeholder="Write a reply..." class="sidenote">
+                                    </input>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="community-side-support">
+                        <h3>Keep it constructive.</h3>
+
+                        <p>Share practical feedback, support different fitness journeys, and be respectful in replies.</p>
+                        <p>Flag anything unsafe or inappropriate so moderators can review it quickly.</p>
+
+                        <a class="post-open-link" style="color: #D5F45A" href="/community">Back to all posts -></a>
+                    </div>
+                </div>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+    <script>
+        function timeAgo(timestamp) {
+            const parts = timestamp.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+            if (!parts) return timestamp;
+
+            const date = new Date(
+                Number(parts[1]),
+                Number(parts[2]) - 1,
+                Number(parts[3]),
+                Number(parts[4]),
+                Number(parts[5]),
+                Number(parts[6])
+            );
+
+            let difference = Date.now() - date.getTime();
+            if (!Number.isFinite(difference)) return timestamp;
+
+            difference = Math.max(0, difference);
+
+            if (difference < 5 * 1000) return 'just now';
+            if (difference < 90 * 1000) return 'moments ago';
+
+            const minutes = Math.floor(difference / (60 * 1000));
+            if (minutes < 60) {
+                return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+            }
+
+            const hours = Math.floor(difference / (60 * 60 * 1000));
+            if (hours < 24) {
+                return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+            }
+
+            const days = Math.floor(difference / (24 * 60 * 60 * 1000));
+            return `${days} day${days === 1 ? '' : 's'} ago`;
+        }
+
+        async function likePost(postID) {
+            const likeSymbol = document.getElementById(`heart-${postID}`);
+            const supportCount = document.getElementById(`support-count-${postID}`);
+
+            if (!likeSymbol || !supportCount) return;
+
+            const isLiked = likeSymbol.classList.toggle("liked");
+
+            const currentSupportCount = parseInt(supportCount.textContent, 10) || 0;
+            const nextSupportCount = isLiked
+                ? currentSupportCount + 1
+                : Math.max(currentSupportCount - 1, 0);
+
+            supportCount.textContent = `${nextSupportCount} supporters`;
+
+            try {
+                const response = await fetch(`/api/posts/${postID}/support`);
+                if (!response.ok) {
+                    throw new Error(`Interacting endpoint returned: ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (!result.status || result.status !== "ok") {
+                    throw new Error(`Error processing interaction: ${result.error}`);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function sendReply(postID, inputElement) {
+            const reply = (inputElement.value || "").trim();
+            if (!reply) return;
+
+            try {
+                const response = await fetch(`/api/posts/reply/${postID}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ reply })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Response status: ${response.status}`);
+                }
+
+                window.location.reload();
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const postId = Number("{{ post.id }}");
+            const createdAtElement = document.getElementById("post-created-at");
+            if (createdAtElement) {
+                createdAtElement.textContent = timeAgo(createdAtElement.textContent);
+            }
+
+            const likeButton = document.getElementById("like-button");
+            if (likeButton) {
+                likeButton.addEventListener("click", () => likePost(postId));
+            }
+
+            const replyInput = document.getElementById("reply-input");
+            if (replyInput) {
+                replyInput.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" && replyInput.value.trim()) {
+                        event.preventDefault();
+                        sendReply(postId, replyInput);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

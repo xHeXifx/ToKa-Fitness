@@ -683,6 +683,15 @@ site-footer {
     margin-left: auto;
 }
 
+.post-open-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.post-open-link:hover {
+    text-decoration: underline;
+}
+
 .post-replies {
     margin-top: 10px;
     border-top: 1px solid #e7e9e4;
@@ -756,6 +765,21 @@ site-footer {
     padding: 16px 20px;
     border-radius: 9px;
     background: #fff;
+}
+
+.community-single-main {
+    grid-template-rows: auto;
+}
+
+.community-single-list {
+    grid-row: 1;
+}
+
+.community-single-main .community-side-support {
+    grid-column: 2;
+    grid-row: 1;
+    height: auto;
+    align-self: start;
 }
 
 .community-side-links > * {

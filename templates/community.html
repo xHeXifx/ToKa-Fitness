@@ -46,7 +46,7 @@
                                 <button><span class='heart-symbol'></span></button>
                                 <p>24 supporters</p>
                                 <p>8 replies</p>
-                                <p>Save</p>
+                                <p>View post</p>
 
                                 <p>Report</p>
                             </div>
@@ -138,10 +138,31 @@
             const days = Math.floor(difference / (24 * 60 * 60 * 1000));
             return `${days} day${days === 1 ? '' : 's'} ago`;
         }
+
+        const POSTS_PAGE_SIZE = 5;
+        let postsOffset = 0;
+        let isLoadingPosts = false;
+        let hasMorePosts = true;
+        const loadedPostIds = new Set();
     
-        async function setPosts() {
+        async function loadPosts(reset = false) {
+            if (isLoadingPosts) return;
+            if (!hasMorePosts && !reset) return;
+
+            const postsContainer = document.querySelector(".community-posts");
+            if (!postsContainer) return;
+
+            if (reset) {
+                postsOffset = 0;
+                hasMorePosts = true;
+                loadedPostIds.clear();
+                postsContainer.innerHTML = "";
+            }
+
+            isLoadingPosts = true;
+
             try {
-                const response = await fetch("/api/posts/get");
+                const response = await fetch(`/api/posts/get?offset=${postsOffset}`);
 
                 if (!response.ok) {
                     throw new Error(`Response status: ${response.status}`);
@@ -155,11 +176,18 @@
                 }
 
                 const currentUserId = result.current_user_id ?? null;
+                const batchPosts = result.posts;
 
-                const postsContainer = document.querySelector(".community-posts");
-                postsContainer.innerHTML = "";
+                batchPosts.forEach((post) => {
+                    const postIdNumber = Number(post.id);
+                    if (Number.isInteger(postIdNumber) && loadedPostIds.has(postIdNumber)) {
+                        return;
+                    }
 
-                result.posts.forEach((post) => {
+                    if (Number.isInteger(postIdNumber)) {
+                        loadedPostIds.add(postIdNumber);
+                    }
+
                     const replies = Array.isArray(post.replies) ? post.replies : [];
                     let usersLiked = [];
 
@@ -206,7 +234,7 @@
                             <button onclick="likePost(${post.id})"><span class='heart-symbol ${userLiked}' id="heart-${post.id}"></span></button>
                             <p id="support-count-${post.id}">${post.likes} supporters</p>
                             <p>${replies.length} repl${replies.length === 1 ? "y" : "ies"}</p>
-                            <p>Save</p>
+                            <p><a class="post-open-link" href="/community/post/${post.id}">View post</a></p>
                             <p>Report</p>
                         </div>
 
@@ -220,8 +248,27 @@
 
                     postsContainer.appendChild(div);
                 });
+
+                postsOffset += batchPosts.length;
+                hasMorePosts = batchPosts.length >= POSTS_PAGE_SIZE;
             } catch (error) {
                 console.error(error.message);
+            } finally {
+                isLoadingPosts = false;
+                maybeLoadMorePosts();
+            }
+        }
+
+        function maybeLoadMorePosts() {
+            if (isLoadingPosts || !hasMorePosts) return;
+
+            const communitySection = document.querySelector(".community");
+            if (!communitySection) return;
+
+            const distanceToBottom = communitySection.scrollHeight - (communitySection.scrollTop + communitySection.clientHeight);
+
+            if (distanceToBottom <= 100) {
+                loadPosts(false);
             }
         }
 
@@ -272,7 +319,7 @@
                 }
 
                 if (inputElement) inputElement.value = "";
-                await setPosts();
+                await loadPosts(true);
             } catch (error) {
                 console.error(error.message);
             }
@@ -290,6 +337,7 @@
         document.addEventListener("DOMContentLoaded", async () => {
             const postInput = document.getElementById("create-post-input");
             const postSubmit = document.getElementById("create-post-submit");
+            const communitySection = document.querySelector(".community");
 
             if (postSubmit) {
                 postSubmit.addEventListener("click", (event) => {
@@ -307,7 +355,11 @@
                 });
             }
 
-            await setPosts();
+            if (communitySection) {
+                communitySection.addEventListener("scroll", maybeLoadMorePosts);
+            }
+
+            await loadPosts(true);
         })
 
     </script>

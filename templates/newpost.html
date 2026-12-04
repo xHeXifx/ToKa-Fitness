@@ -25,6 +25,15 @@
                     <label class="sidenote" for="newpost-content">Content</label>
                     <textarea id="newpost-content" rows="8" placeholder="Write your post content here..."></textarea>
 
+                    <label class="sidenote" for="newpost-category">Category</label>
+                    <select id="newpost-category" name="category">
+                        <option value="motivation">Motivation</option>
+                        <option value="questions">Questions</option>
+                        <option value="workouts">Workouts</option>
+                        <option value="tips">Workout Tips</option>
+                        <option value="wellbeing">Wellbeing</option>
+                    </select>
+
                     <div class="newpost-actions">
                         <a href="/community">Cancel</a>
                         <button id="newpost-submit" type="button">Publish Post</button>
@@ -44,10 +53,12 @@
         async function publishPost() {
             const titleInput = document.getElementById("newpost-title");
             const contentInput = document.getElementById("newpost-content");
-            if (!titleInput || !contentInput) return;
+            const categoryInput = document.getElementById("newpost-category");
+            if (!titleInput || !contentInput || !categoryInput) return;
 
             const title = titleInput.value.trim();
             const content = contentInput.value.trim();
+            const category = categoryInput.value;
 
             if (!title || !content) {
                 return;
@@ -62,7 +73,7 @@
                     body: JSON.stringify({
                         title,
                         content,
-                        category: "motivation"
+                        category
                     })
                 });
 

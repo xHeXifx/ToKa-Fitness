@@ -238,6 +238,17 @@ class Database:
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
 
+    def getPost(self, post_id):
+        cursor = self.con.cursor()
+        cursor.row_factory = sqlite3.Row
+
+        row = cursor.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
+
 
     def loginUser(self, username):
         """Similar to getUser but provides the entire user row so password verification can be done"""

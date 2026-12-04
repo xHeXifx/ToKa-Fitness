@@ -1,5 +1,6 @@
 from flask import Flask, render_template, jsonify, request, session, redirect, abort, render_template_string
 from database import db
+import json
 
 from core.auth import registerAuth
 from core.posts import registerPosts
@@ -31,6 +32,47 @@ def renderCommunityNewPost():
         initial_title=initial_title
     )
 
+@app.route("/community/post/<int:postid>")
+def renderCommunityPost(postid):
+    post = db.getPost(postid)
+
+    if post is None:
+        abort(404)
+
+    post_user = db.getUser(post.get("user_id"))
+    post["user"] = post_user if post_user else {"username": "Community member"}
+
+    replies = db.getReplies(postid)
+    for reply in replies:
+        reply_user = db.getUser(reply.get("user_id", None))
+        reply["user"] = reply_user if reply_user else {"username": "Community member"}
+
+    current_user_id = session.get("user_id")
+    users_liked = post.get("users_liked", [])
+
+    if isinstance(users_liked, str):
+        try:
+            users_liked = json.loads(users_liked)
+        except json.JSONDecodeError:
+            users_liked = []
+
+    normalized_users_liked = []
+    for liked_user_id in users_liked if isinstance(users_liked, list) else []:
+        try:
+            normalized_users_liked.append(int(liked_user_id))
+        except (TypeError, ValueError):
+            continue
+
+    user_liked = current_user_id is not None and int(current_user_id) in normalized_users_liked
+
+    return render_template(
+        "community_post.html",
+        username=session.get("username", "Guest"),
+        post=post,
+        replies=replies,
+        user_liked=user_liked
+    )
+
 @app.route("/user/me", methods=["GET"])
 def currentUserPage():
     user_id = session.get('user_id')
@@ -42,8 +84,11 @@ def currentUserPage():
         session.clear()
         return redirect('/login')
 
+    posts = db.getUserPosts(user_id)
+
     return render_template(
         "user.html",
+        posts=posts,
         username=user['username'],
         user=user,
         is_owner=True
