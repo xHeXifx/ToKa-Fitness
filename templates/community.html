@@ -154,11 +154,31 @@
                     throw new Error(result.error || "No posts found");
                 }
 
+                const currentUserId = result.current_user_id ?? null;
+
                 const postsContainer = document.querySelector(".community-posts");
                 postsContainer.innerHTML = "";
 
                 result.posts.forEach((post) => {
                     const replies = Array.isArray(post.replies) ? post.replies : [];
+                    let usersLiked = [];
+
+                    if (Array.isArray(post.users_liked)) {
+                        usersLiked = post.users_liked;
+                    } else if (typeof post.users_liked === "string") {
+                        try {
+                            const parsed = JSON.parse(post.users_liked);
+                            usersLiked = Array.isArray(parsed) ? parsed : [];
+                        } catch {
+                            usersLiked = [];
+                        }
+                    }
+
+                    const normalizedUsersLiked = usersLiked
+                        .map((likedUserId) => Number(likedUserId))
+                        .filter((likedUserId) => Number.isInteger(likedUserId));
+
+                    const userLiked = currentUserId !== null && normalizedUsersLiked.includes(Number(currentUserId)) ? "liked" : "";
                     const replyPreview = replies.length > 0
                         ? replies.slice(0, 3).map((reply) => {
                             const replyAuthor = reply.user?.username || "Community member";
@@ -183,8 +203,8 @@
                         <p>${post.content}</p>
 
                         <div class="post-interactions">
-                            <button><span class='heart-symbol'></span></button>
-                            <p>${post.likes} supporters</p>
+                            <button onclick="likePost(${post.id})"><span class='heart-symbol ${userLiked}' id="heart-${post.id}"></span></button>
+                            <p id="support-count-${post.id}">${post.likes} supporters</p>
                             <p>${replies.length} repl${replies.length === 1 ? "y" : "ies"}</p>
                             <p>Save</p>
                             <p>Report</p>
@@ -202,6 +222,38 @@
                 });
             } catch (error) {
                 console.error(error.message);
+            }
+        }
+
+        async function likePost(postID) {
+            const likeSymbol = document.getElementById(`heart-${postID}`);
+            const supportCount = document.getElementById(`support-count-${postID}`)
+
+            if (!likeSymbol || !supportCount) return;
+            
+            const isLiked = likeSymbol.classList.toggle("liked");
+            console.log(`Like triggered on postID ${postID}; liked=${isLiked}`)
+
+            const currentSupportCount = parseInt(supportCount.textContent, 10) || 0;
+            const nextSupportCount = isLiked
+                ? currentSupportCount + 1
+                : Math.max(currentSupportCount - 1, 0);
+
+            supportCount.textContent = `${nextSupportCount} supporters`;
+
+            try {
+                const response = await fetch(`/api/posts/${postID}/support`);
+
+                if (!response.ok) {
+                    throw new Error(`Interacting endpoint returned: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.status || result.status != "ok") throw new Error(`Error processing interaction: ${result.error}`);
+
+            } catch (e) {
+                console.error(e)
             }
         }
 

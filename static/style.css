@@ -666,6 +666,18 @@ site-footer {
     border-bottom: 0;
 }
 
+.heart-symbol.liked {
+    background-color: #ff0000;
+    border-right-color: #ff0000;
+    border-bottom-color: #ff0000;
+}
+
+.heart-symbol.liked::before,
+.heart-symbol.liked::after {
+    background-color: #ff0000;
+    border-color: #ff0000;
+}
+
 .post-interactions p:nth-of-type(3),
 .post-interactions p:nth-of-type(4) {
     margin-left: auto;

@@ -1,6 +1,7 @@
 import sqlite3
 from time import time as timestamp
 import hashlib
+import json
 
 from pprint import pprint
 
@@ -31,7 +32,8 @@ CREATE TABLE IF NOT EXISTS posts (
     likes INTEGER DEFAULT 0,
     shares INTEGER DEFAULT 0,
     views INTEGER DEFAULT 0,
-    comments_count INTEGER DEFAULT 0
+    comments_count INTEGER DEFAULT 0,
+    users_liked TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS page_metrics (
@@ -181,6 +183,38 @@ class Database:
 
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
+
+    def toggleLike(self, postid, user_id):
+        cursor = self.con.cursor()
+        row = cursor.execute(
+            "SELECT users_liked FROM posts WHERE id = ?",
+            (postid,)
+        ).fetchone()
+
+        if row is None:
+            return False
+
+        try:
+            who_liked = json.loads(row[0]) if row[0] else []
+            if not isinstance(who_liked, list):
+                who_liked = []
+        except (json.JSONDecodeError, TypeError):
+            who_liked = []
+
+        user_id = int(user_id)
+        if user_id in who_liked:
+            who_liked.remove(user_id)
+            likes_delta = -1
+        else:
+            who_liked.append(user_id)
+            likes_delta = 1
+
+        cursor.execute(
+            "UPDATE posts SET users_liked = ?, likes = MAX(COALESCE(likes, 0) + ?, 0) WHERE id = ?",
+            (json.dumps(who_liked), likes_delta, postid)
+        )
+        self.con.commit()
+        return True
 
     def getPosts(self, user_id, offset: int = 0): # user_id is passed so we dont return posts the user themself sent
         cursor = self.con.cursor()

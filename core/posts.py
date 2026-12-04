@@ -43,7 +43,8 @@ def registerPosts(app: Flask):
         # the frontend gets a valid response.
         return jsonify({
             "status": "ok",
-            "posts": posts
+            "posts": posts,
+            "current_user_id": session.get('user_id')
         })
 
     @app.route("/api/posts/reply/<int:postID>", methods=["POST"])
@@ -68,7 +69,24 @@ def registerPosts(app: Flask):
         replies = db.getReplies(post_id)
 
         return jsonify({"status": "ok", "replies": replies})
-        
+
+    @app.route("/api/posts/<post_id>/support")
+    def interactPost(post_id):
+        if "user_id" not in session:
+            return jsonify({"status": "error", "error": "Not authorised"})
+
+        likeRes = db.toggleLike(post_id, session['user_id'])
+
+        if likeRes:
+            return jsonify({
+                "status": "ok"
+            })
+        else:
+            return jsonify({
+                "status": "error",
+                "error": "Unknown error occured"
+            })
+    
     @app.route('/api/posts/highlight', methods=['GET'])
     def getHighlightPost():
         """ 'Highlight Post' is one that appears in the home page under FROM THE COMMUNITY """
