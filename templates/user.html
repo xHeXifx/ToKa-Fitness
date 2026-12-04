@@ -3,28 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ToKa Fitness</title>
-    <link rel="stylesheet" href="static/style.css">
+    <title>ToKa Fitness - title</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <site-header
-        username="{{ username }}"
-        user-id="{{ profile.id if profile is defined and profile else '' }}"
-        is-owner="{{ 'true' if is_owner else 'false' }}"
-    ></site-header>
+    <site-header username="{{ username }}"></site-header>
 
-    <main class="profile-page">
-        {% set shown_user = profile if profile is defined and profile else user %}
-        {% if shown_user %}
-            <h2>{{ shown_user.username }}</h2>
-            {% if is_owner %}
-                <p>{{ shown_user.email }}</p>
-            {% endif %}
-        {% else %}
-            <p>User profile not found.</p>
-        {% endif %}
-    </main>
+    <div class="page">
+        <site-sidebar></site-sidebar>
+
+        <div class="content-area">
+            <main class="user-page">
+                <section class="profile-overview">
+                    <h1>{{ username }}'s Profile</h1>
+                    <p>Track progress, share fitness updates, and engage with the community.</p>
+                </section>
+
+                <section class="quick-stats">
+                    <article>
+                        <h3>Posts</h3>
+                        <p>{{ posts|length if posts else 0 }}</p>
+                    </article>
+                    <article>
+                        <h3>Followers</h3>
+                        <p>{{ followers_count if followers_count is defined else 0 }}</p>
+                    </article>
+                    <article>
+                        <h3>Following</h3>
+                        <p>{{ following_count if following_count is defined else 0 }}</p>
+                    </article>
+                </section>
+
+                <section class="post-feed">
+                    <h2>Recent Posts</h2>
+
+                    {% if posts %}
+                        <div class="post-feed-list">
+                        {% for post in posts %}
+                            <article class="post-card">
+                                <header>
+                                    <h3>{{ post.title if post.title else 'Workout Update' }}</h3>
+                                    <small>{{ post.created_at if post.created_at else '' }}</small>
+                                </header>
+
+                                <p>{{ post.content }}</p>
+
+                                <div class="post-interactions">
+                                    <span>❤️ {{ post.likes if post.likes is defined else 0 }}</span>
+                                    <span>💬 {{ post.comments_count if post.comments_count is defined else 0 }}</span>
+                                    <span>🔁 {{ post.shares if post.shares is defined else 0 }}</span>
+                                </div>
+
+                                {% if post.comments is defined and post.comments %}
+                                    <div class="post-comments">
+                                        <h4>Top Comments</h4>
+                                        <ul>
+                                            {% for comment in post.comments[:3] %}
+                                                <li>
+                                                    <strong>{{ comment.author if comment.author else 'User' }}:</strong>
+                                                    {{ comment.text }}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>No posts yet. Share your first fitness update!</p>
+                    {% endif %}
+                </section>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
 
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
 </body>
 </html>

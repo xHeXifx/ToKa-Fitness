@@ -35,6 +35,10 @@ def registerAuth(app: Flask):
             )
 
         username = request.form.get('username')
+
+        if username == "me":
+            return render_template("signup.html", error="'me' is a disallowed username. Choose another one.")
+
         password = request.form.get('password')
         email = request.form.get("email")
 

@@ -22,6 +22,15 @@ def renderRoot():
 def renderCommunity():
     return render_template("community.html", username=session.get('username', 'Guest'))
 
+@app.route("/community/newpost")
+def renderCommunityNewPost():
+    initial_title = (request.args.get("title") or "").strip()
+    return render_template(
+        "newpost.html",
+        username=session.get('username', 'Guest'),
+        initial_title=initial_title
+    )
+
 @app.route("/user/me", methods=["GET"])
 def currentUserPage():
     user_id = session.get('user_id')

@@ -216,6 +216,19 @@ class Database:
         self.con.commit()
         return True
 
+    def getUserPosts(self, user_id):
+        cursor = self.con.cursor()
+        cursor.row_factory = sqlite3.Row
+
+        cursor.execute("SELECT * FROM POSTS WHERE user_id == ?", (user_id,))
+
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
+
+    # difference between getUserPosts and getPosts is simply
+    # getUserPosts get the posts of a specific user 
+    # getPosts get the main posts shown in /community
+
     def getPosts(self, user_id, offset: int = 0): # user_id is passed so we dont return posts the user themself sent
         cursor = self.con.cursor()
         cursor.row_factory = sqlite3.Row

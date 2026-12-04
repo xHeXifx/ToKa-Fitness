@@ -19,6 +19,15 @@ def registerPosts(app: Flask):
             'post_id': post_id
         }), 201
 
+    @app.route("/api/posts/me")
+    def getOwnPosts():
+        if 'user_id' not in session:
+            return jsonify({"error": "Login required"}), 401
+
+        userID = session['user_id']
+
+        return db.getUserPosts(userID)
+
     @app.route("/api/posts/get")
     def get_posts():
         if 'user_id' not in session:

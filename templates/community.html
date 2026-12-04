@@ -21,8 +21,8 @@
             
             <div class="community-main-area">
                 <div class="community-post-box">
-                    <input type="text" placeholder="What's helping you feel stronger today?">
-                    <input type="submit" value="+ Create post"></input>
+                    <input id="create-post-input" type="text" placeholder="Post title">
+                    <input id="create-post-submit" type="submit" value="+ Create post"></input>
                 </div>
 
                 <div class="community-post-list" id="posts-list">
@@ -277,8 +277,36 @@
                 console.error(error.message);
             }
         }
+
+        function navigateToNewPost() {
+            const postInput = document.getElementById("create-post-input");
+            if (!postInput) return;
+
+            const title = postInput.value.trim();
+            const query = encodeURIComponent(title);
+            window.location.href = `/community/newpost?title=${query}`;
+        }
         
         document.addEventListener("DOMContentLoaded", async () => {
+            const postInput = document.getElementById("create-post-input");
+            const postSubmit = document.getElementById("create-post-submit");
+
+            if (postSubmit) {
+                postSubmit.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    navigateToNewPost();
+                });
+            }
+
+            if (postInput) {
+                postInput.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        navigateToNewPost();
+                    }
+                });
+            }
+
             await setPosts();
         })
 
