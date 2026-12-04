@@ -164,7 +164,7 @@
             }
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", async () => {
             const postId = Number("{{ post.id }}");
             const createdAtElement = document.getElementById("post-created-at");
             if (createdAtElement) {
@@ -184,6 +184,19 @@
                         sendReply(postId, replyInput);
                     }
                 });
+            }
+
+            // add to share count when page opens not the best way but it works
+            try {
+                const response = await fetch((`/api/posts/${postId}/share`))
+                
+                if (!response.ok) throw new Error(`Share count failed to call with status: ${response.status}`);
+            
+                result = await response.json()
+
+                if (!result.status || result.status != "ok") throw new Error(`Unexpected error processing share count: ${result}`)
+            } catch (e) {
+                console.error(e)
             }
         });
     </script>

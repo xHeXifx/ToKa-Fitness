@@ -184,6 +184,17 @@ class Database:
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
 
+    def countShare(self, postID):
+        try:
+            cursor = self.con.cursor()
+            cursor.execute("UPDATE posts SET shares = shares + 1 WHERE id == ?", (postID,))
+            self.con.commit()
+
+            return True, None
+        except Exception as e:
+            return False, e
+
+
     def toggleLike(self, postid, user_id):
         cursor = self.con.cursor()
         row = cursor.execute(
@@ -229,11 +240,17 @@ class Database:
     # getUserPosts get the posts of a specific user 
     # getPosts get the main posts shown in /community
 
-    def getPosts(self, user_id, offset: int = 0): # user_id is passed so we dont return posts the user themself sent
+    def getPosts(self, user_id, offset: int = 0, category: str | None = None): # user_id is passed so we dont return posts the user themself sent
         cursor = self.con.cursor()
         cursor.row_factory = sqlite3.Row
 
-        cursor.execute("SELECT * FROM posts WHERE user_id != ? LIMIT 5 OFFSET ?;", (user_id, offset))
+        if category and category != "all":
+            cursor.execute(
+                "SELECT * FROM posts WHERE user_id != ? AND category = ? LIMIT 5 OFFSET ?;",
+                (user_id, category, offset)
+            )
+        else:
+            cursor.execute("SELECT * FROM posts WHERE user_id != ? LIMIT 5 OFFSET ?;", (user_id, offset))
 
         rows = cursor.fetchall()
         return [dict(row) for row in rows]

@@ -27,10 +27,14 @@
 
                 <div class="community-post-list" id="posts-list">
                     <div class="community-post-filters">
-                        <button active>All posts</button>
-                        <button>Questions</button>
-                        <button>Meals</button>
-                        <button>Motivation</button>
+                        <button active data-category="all">All posts</button>
+                        <button data-category="general">General</button>
+                        <button data-category="motivation">Motivation</button>
+                        <button data-category="questions">Questions</button>
+                        <button data-category="workouts">Workouts</button>
+                        <button data-category="tips">Workout tips</button>
+                        <button data-category="wellbeing">Wellbeing</button>
+                        <button data-category="meals">Meals</button>
                     </div>
 
                     <div class="community-posts">
@@ -143,6 +147,7 @@
         let postsOffset = 0;
         let isLoadingPosts = false;
         let hasMorePosts = true;
+        let currentCategory = "all";
         const loadedPostIds = new Set();
     
         async function loadPosts(reset = false) {
@@ -162,7 +167,12 @@
             isLoadingPosts = true;
 
             try {
-                const response = await fetch(`/api/posts/get?offset=${postsOffset}`);
+                const params = new URLSearchParams({ offset: String(postsOffset) });
+                if (currentCategory && currentCategory !== "all") {
+                    params.set("category", currentCategory);
+                }
+
+                const response = await fetch(`/api/posts/get?${params.toString()}`);
 
                 if (!response.ok) {
                     throw new Error(`Response status: ${response.status}`);
@@ -338,6 +348,7 @@
             const postInput = document.getElementById("create-post-input");
             const postSubmit = document.getElementById("create-post-submit");
             const communitySection = document.querySelector(".community");
+            const filterButtons = document.querySelectorAll(".community-post-filters button[data-category]");
 
             if (postSubmit) {
                 postSubmit.addEventListener("click", (event) => {
@@ -358,6 +369,21 @@
             if (communitySection) {
                 communitySection.addEventListener("scroll", maybeLoadMorePosts);
             }
+
+            filterButtons.forEach((button) => {
+                button.addEventListener("click", async () => {
+                    const category = button.dataset.category || "all";
+
+                    if (category === currentCategory) return;
+
+                    currentCategory = category;
+
+                    filterButtons.forEach((btn) => btn.removeAttribute("active"));
+                    button.setAttribute("active", "");
+
+                    await loadPosts(true);
+                });
+            });
 
             await loadPosts(true);
         })

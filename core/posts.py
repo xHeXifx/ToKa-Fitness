@@ -33,9 +33,16 @@ def registerPosts(app: Flask):
         if 'user_id' not in session:
             return jsonify({'error': 'Login required'}), 401
 
-        offset = request.args.get("offset", 0)
+        try:
+            offset = int(request.args.get("offset", 0))
+        except (TypeError, ValueError):
+            offset = 0
+
+        category = (request.args.get("category") or "").strip().lower()
+        if category == "all":
+            category = None
         
-        posts = db.getPosts(session['user_id'], offset)
+        posts = db.getPosts(session['user_id'], offset, category)
         for post in posts:
             usr = db.getUser(post.get("user_id", None))
             post["user"] = usr
@@ -55,6 +62,14 @@ def registerPosts(app: Flask):
             "posts": posts,
             "current_user_id": session.get('user_id')
         })
+
+    @app.route("/api/posts/<int:postID>/share")
+    def countShare(postID: int):
+        res, err = db.countShare(postID)
+        if err:
+            return jsonify({"status": "error", "error": err})
+        else:
+            return jsonify({"status": "ok"})
 
     @app.route("/api/posts/reply/<int:postID>", methods=["POST"])
     def replyPost(postID):
