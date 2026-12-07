@@ -38,7 +38,7 @@ class Sidebar extends HTMLElement {
                 <a class="sidebar-link ${oneActive}" href="/"><span class="number">01</span><span>Overview</span></a>
                 <a class="sidebar-link ${twoActive}" href="/plans"><span class="number">02</span><span>My plans</span></a>
                 <a class="sidebar-link ${threeActive}" href="/community"><span class="number">03</span><span>Community</span></a>
-                <a class="sidebar-link ${fourActive}" href="/settings#accessibility"><span class="number">04</span><span>Accessibility</span></a>
+                <a class="sidebar-link ${fourActive}" href="/accessibility"><span class="number">04</span><span>Accessibility</span></a>
                 <a class="sidebar-link ${fiveActive}" href="/settings#plan"><span class="number">05</span><span>Membership</span></a>
             </nav>
             <div class="sidebar-bottom">

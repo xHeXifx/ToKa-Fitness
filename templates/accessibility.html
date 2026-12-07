@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness - Accessibility</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
+</head>
+<body>
+    <site-header username="{{ username }}"></site-header>
+
+    <div class="page">
+        <site-sidebar pageNum="4"></site-sidebar>
+
+        <div class="content-area">
+            <main class="accessibility-page">
+                <p class="sidenote">YOUR WELLBEING / ACCESSIBILITY</p>
+                <h1 class="inter-bold">Make yourself comfortable</h1>
+                <p class="accessibility-subtitle">Choose what makes ToKa easier for you to use.</p>
+
+                <p class="accessibility-setup-label">WELCOME TO TOKA / SET UP YOUR EXPERIENCE</p>
+
+                <section class="accessibility-layout" aria-label="Accessibility setup">
+                    <article class="accessibility-controls">
+                        <h2 class="inter-bold">What works best for you?</h2>
+
+                        <div class="accessibility-tabs" role="tablist" aria-label="Accessibility category">
+                            <button type="button" class="accessibility-tab active" role="tab" aria-selected="true">Vision &amp; reading</button>
+                            <button type="button" class="accessibility-tab" role="tab" aria-selected="false">Hearing</button>
+                        </div>
+
+                        <div class="accessibility-option-list">
+                            <div class="accessibility-option" data-option="larger-text">
+                                <div>
+                                    <h3 class="inter-bold">Larger text</h3>
+                                    <p>Increase text size across ToKa.</p>
+                                </div>
+                                <button type="button" class="switch" aria-pressed="false" aria-label="Toggle larger text"></button>
+                            </div>
+
+                            <div class="accessibility-option" data-option="reading-font">
+                                <div>
+                                    <h3 class="inter-bold">Reading-friendly font</h3>
+                                    <p>A clearer font with more space.</p>
+                                </div>
+                                <button type="button" class="switch" aria-pressed="false" aria-label="Toggle reading-friendly font"></button>
+                            </div>
+
+                            <div class="accessibility-option">
+                                <div>
+                                    <h3 class="inter-bold">Reading ruler</h3>
+                                    <p>Keep your place as you read.</p>
+                                </div>
+                                <button type="button" class="switch" aria-pressed="false" aria-label="Toggle reading ruler"></button>
+                            </div>
+
+                            <div class="accessibility-option">
+                                <div>
+                                    <h3 class="inter-bold">Read aloud</h3>
+                                    <p>Listen to written content.</p>
+                                </div>
+                                <button type="button" class="switch" aria-pressed="false" aria-label="Toggle read aloud"></button>
+                            </div>
+                        </div>
+
+                        <section class="screen-tint" aria-label="Screen tint options">
+                            <h3 class="inter-bold">Screen tint</h3>
+                            <p>Choose a comfortable background.</p>
+
+                            <div class="tint-options" role="radiogroup" aria-label="Select a screen tint">
+                                <button type="button" class="tint-option active" data-tint="none" role="radio" aria-checked="true">None</button>
+                                <button type="button" class="tint-option" data-tint="cream" role="radio" aria-checked="false">Cream</button>
+                                <button type="button" class="tint-option" data-tint="sage" role="radio" aria-checked="false">Sage</button>
+                            </div>
+                        </section>
+                    </article>
+
+                    <aside class="accessibility-preview-stack" aria-label="Live preview">
+                        <article class="accessibility-preview-card">
+                            <p class="sidenote">YOUR LIVE PREVIEW</p>
+                            <h3 class="preview-title">Lorem ipsum. Dolor sit amet.</h3>
+                            <p class="preview-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+                            <p class="preview-meta">Aa <span id="preview-size">100%</span> text size &nbsp;·&nbsp; <span id="preview-tint">No tint</span></p>
+                        </article>
+
+                        <article class="accessibility-note-card">
+                            <h3 class="inter-bold">Made to change with you.</h3>
+                            <p>Change these settings anytime from Accessibility in your menu.</p>
+                            <p>Your choices stay in place throughout your ToKa experience.</p>
+                        </article>
+                    </aside>
+                </section>
+
+                <section class="accessibility-footer-row" aria-label="Accessibility actions">
+                    <button type="button" class="secondary-button inter-bold" id="reset-accessibility">Use default settings</button>
+                    <p class="sidenote">Your reading preferences stay private.</p>
+                    <button type="button" class="primary-button inter-bold" id="save-accessibility">Save &amp; continue -></button>
+                </section>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    <script>
+        (() => {
+            const a11y = window.tokaAccessibility;
+            if (!a11y) return;
+
+            const largerTextSwitch = document.querySelector('[data-option="larger-text"] .switch');
+            const readingFontSwitch = document.querySelector('[data-option="reading-font"] .switch');
+            const tintButtons = Array.from(document.querySelectorAll('.tint-option'));
+            const previewSize = document.getElementById('preview-size');
+            const previewTint = document.getElementById('preview-tint');
+
+            function render(state) {
+                previewSize.textContent = state.largerText ? '120%' : '100%';
+                previewTint.textContent = state.tint === 'none'
+                    ? 'No tint'
+                    : state.tint.charAt(0).toUpperCase() + state.tint.slice(1) + ' tint';
+
+                largerTextSwitch.classList.toggle('on', state.largerText);
+                largerTextSwitch.setAttribute('aria-pressed', String(state.largerText));
+                readingFontSwitch.classList.toggle('on', state.readingFont);
+                readingFontSwitch.setAttribute('aria-pressed', String(state.readingFont));
+
+                tintButtons.forEach((button) => {
+                    const active = button.dataset.tint === state.tint;
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-checked', String(active));
+                });
+            }
+
+            // Settings apply site-wide and are saved as soon as they change.
+            largerTextSwitch.addEventListener('click', () => {
+                a11y.setSettings({ largerText: !a11y.getSettings().largerText });
+            });
+            readingFontSwitch.addEventListener('click', () => {
+                a11y.setSettings({ readingFont: !a11y.getSettings().readingFont });
+            });
+            tintButtons.forEach((button) => {
+                button.addEventListener('click', () => a11y.setSettings({ tint: button.dataset.tint }));
+            });
+            document.getElementById('reset-accessibility').addEventListener('click', () => a11y.resetSettings());
+            document.getElementById('save-accessibility').addEventListener('click', () => {
+                window.location.href = '/';
+            });
+
+            window.addEventListener('tokaAccessibilityChanged', (event) => render(event.detail));
+            render(a11y.getSettings());
+        })();
+    </script>
+</body>
+</html>

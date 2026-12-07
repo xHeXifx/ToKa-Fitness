@@ -23,6 +23,10 @@ def renderRoot():
 def renderCommunity():
     return render_template("community.html", username=session.get('username', 'Guest'))
 
+@app.route("/accessibility")
+def renderAccessibility():
+    return render_template("accessibility.html", username=session.get('username', 'Guest'))
+
 @app.route("/community/newpost")
 def renderCommunityNewPost():
     initial_title = (request.args.get("title") or "").strip()
