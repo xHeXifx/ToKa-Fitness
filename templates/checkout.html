@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness - Checkout</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
+</head>
+<body>
+    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
+
+    <div class="page">
+        <site-sidebar pageNum="5"></site-sidebar>
+
+        <div class="content-area">
+            <main class="membership-page">
+                <p class="sidenote">YOUR WELLBEING / MEMBERSHIP / CHECKOUT</p>
+                <h1 class="inter-bold">Your next chapter starts here</h1>
+                <p class="membership-subtitle">Review your membership and payment details.</p>
+                <a class="back-link" href="/membership"><- Compare memberships</a>
+
+                {% if error %}
+                    <p class="form-error">{{ error }}</p>
+                {% endif %}
+
+                <form class="checkout-layout" method="post" action="/membership/checkout?billing={{ billing }}">
+                    <section class="membership-card">
+                        <p class="step-label inter-bold">01 / YOUR DETAILS</p>
+
+                        <label class="field-label" for="full_name">Full name</label>
+                        <input class="field-input" id="full_name" name="full_name">
+
+                        <label class="field-label" for="email">Email address</label>
+                        <input class="field-input" id="email" value="{{ user.email }}" readonly>
+
+                        <p class="step-label inter-bold step-gap">02 / PAYMENT DETAILS</p>
+
+                        <div class="card-heading">
+                            <h2 class="inter-bold">Card</h2>
+                            <p>Secure payment</p>
+                        </div>
+
+                        <label class="field-label" for="card_number">Card number</label>
+                        <input class="field-input" id="card_number" name="card_number" placeholder="4242 4242 4242 4242" maxlength="19">
+
+                        <div class="field-row">
+                            <div>
+                                <label class="field-label" for="expiry">Expiry date</label>
+                                <input class="field-input" id="expiry" name="expiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div>
+                                <label class="field-label" for="cvc">Security code</label>
+                                <input class="field-input" id="cvc" name="cvc" type="password" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div>
+                                <label class="field-label" for="country">Billing country</label>
+                                <select class="field-input" id="country" name="country">
+                                    <option>United Kingdom</option>
+                                    <option>Ireland</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="postcode">Postcode</label>
+                                <input class="field-input" id="postcode" name="postcode">
+                            </div>
+                        </div>
+
+                        <p class="checkout-security">Payment information is encrypted. Your full card details are never shown in your ToKa account.</p>
+                        <p class="sidenote">Example details and pricing shown for design purposes. No real payment is taken.</p>
+                    </section>
+
+                    <aside class="checkout-side">
+                        <section class="membership-card membership-card-dark">
+                            <p class="plan-eyebrow inter-bold">YOUR MEMBERSHIP</p>
+                            <h2 class="inter-bold summary-plan">ToKa Plus</h2>
+                            <p class="summary-billing">{{ billing.capitalize() }} membership</p>
+                            <a class="summary-link" href="/membership">Change plan</a>
+
+                            <hr>
+
+                            <div class="summary-due">
+                                <p class="inter-bold">Due today</p>
+                                <p class="inter-bold summary-amount">£{{ price }}.00</p>
+                            </div>
+                            <p class="summary-small">Tax included</p>
+                            <p class="summary-renew">Renews at £{{ price }} / {{ 'year' if billing == 'yearly' else 'month' }} on<br>{{ renews_on }} unless cancelled.</p>
+                            <p class="summary-small">Manage or cancel anytime in Membership.</p>
+                        </section>
+
+                        <section class="membership-card consent-card">
+                            <label class="check-row">
+                                <input type="checkbox" name="agree_terms">
+                                <span>I agree to the membership terms and recurring {{ billing }} payments.</span>
+                            </label>
+
+                            <label class="check-row">
+                                <input type="checkbox" name="analytics">
+                                <span>Optional: share usage analytics to help improve ToKa.</span>
+                            </label>
+                            <a class="consent-link" href="/legal/privacy">Read our privacy notice</a>
+                        </section>
+
+                        <button type="submit" class="plan-button plan-button-lime inter-bold">Subscribe & pay £{{ price }}.00 -></button>
+                        <p class="checkout-reassurance">No hidden fees. Cancel without calling.</p>
+                    </aside>
+                </form>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+</body>
+</html>

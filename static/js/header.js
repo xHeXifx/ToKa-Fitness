@@ -10,8 +10,9 @@ class Header extends HTMLElement {
             ? '<a href="/logout">Logout</a>'
             : '';
 
-        const planPill = username !== 'Guest' // hides the FREE PLAN pill if the user isnt logged in.
-            ? '<div class="plan-pill"><a href="/settings#plan" class="inter-bold">FREE PLAN</a></div>'
+        const plan = this.getAttribute('plan') === 'plus' ? 'TOKA PLUS' : 'FREE PLAN';
+        const planPill = username !== 'Guest' // hides the plan pill if the user isnt logged in.
+            ? `<div class="plan-pill"><a href="/membership" class="inter-bold">${plan}</a></div>`
             : '';
 
         this.innerHTML = `

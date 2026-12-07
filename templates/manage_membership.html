@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness - Your membership</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
+</head>
+<body>
+    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
+
+    <div class="page">
+        <site-sidebar pageNum="5"></site-sidebar>
+
+        <div class="content-area">
+            <main class="membership-page">
+                <p class="sidenote">YOUR WELLBEING / MEMBERSHIP / BILLING</p>
+                <h1 class="inter-bold">Your membership, your choice</h1>
+                <p class="membership-subtitle">Clear billing. Flexible plans. You're always in control.</p>
+
+                <div class="manage-layout">
+                    <div class="manage-main">
+                        <section class="membership-card">
+                            <p class="step-label inter-bold">CURRENT MEMBERSHIP</p>
+                            <div class="manage-plan-row">
+                                <h2 class="inter-bold manage-plan">ToKa Plus</h2>
+                                <span class="status-pill inter-bold">Active</span>
+                            </div>
+                            <p class="manage-price inter-bold">£{{ price }} / {{ 'year' if membership.billing == 'yearly' else 'month' }}</p>
+                            <p class="manage-next">Next payment: £{{ price }}.00 on {{ membership.renews_on }}</p>
+
+                            <form class="manage-toggle-row" method="post" action="/membership/autorenew">
+                                <div>
+                                    <p class="inter-bold">Auto-renew</p>
+                                    {% if membership.auto_renew %}
+                                        <p class="manage-small">Your membership renews {{ membership.billing }}.</p>
+                                    {% else %}
+                                        <p class="manage-small">Auto-renew is off. Your membership ends on {{ membership.renews_on }}.</p>
+                                    {% endif %}
+                                </div>
+                                <button type="submit" class="switch {% if membership.auto_renew %}on{% endif %}" aria-label="Toggle auto-renew"></button>
+                            </form>
+                        </section>
+
+                        <section class="membership-card">
+                            <p class="step-label inter-bold">PAYMENT METHOD</p>
+                            <h2 class="inter-bold manage-card-title">Card ending in {{ membership.card_last4 }}</h2>
+                            <p class="manage-next">Expires {{ membership.card_expiry }}</p>
+                        </section>
+
+                        <section class="membership-card">
+                            <h2 class="inter-bold manage-card-title">Billing history</h2>
+                            <table class="billing-table">
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>AMOUNT</th>
+                                    <th>STATUS</th>
+                                </tr>
+                                {% for payment in payments %}
+                                    <tr>
+                                        <td>
+                                            {{ payment.paid_on }}
+                                            <span class="billing-detail">{{ payment.description }}</span>
+                                        </td>
+                                        <td>{{ payment.amount }}</td>
+                                        <td>Paid</td>
+                                    </tr>
+                                {% endfor %}
+                            </table>
+                            <p class="sidenote">Sample billing details for this design.</p>
+                        </section>
+                    </div>
+
+                    <aside class="manage-side">
+                        <section class="membership-card cancel-card">
+                            <p class="cancel-eyebrow inter-bold">CANCELLATION CONFIRMATION</p>
+                            <h2 class="inter-bold">Taking a step back?</h2>
+                            <p class="inter-bold cancel-question">Cancel your Plus membership?</p>
+                            <p class="cancel-copy">Your account will move back to ToKa Free.</p>
+                            <div class="cancel-note">
+                                <p class="inter-bold">Your progress stays with you.</p>
+                                <p>Your plans, tracking, community and accessibility settings remain available.</p>
+                            </div>
+                            <p class="manage-small">No further payments after cancellation.</p>
+                            <form method="post" action="/membership/cancel">
+                                <button type="submit" class="plan-button plan-button-dark inter-bold">Confirm cancellation</button>
+                            </form>
+                            <a class="plan-button plan-button-muted inter-bold" href="/membership">Keep my membership</a>
+                        </section>
+
+                        <section class="membership-card help-card">
+                            <h2 class="inter-bold">Need a hand?</h2>
+                            <p>Questions about a payment or your plan? Our support team is here to help.</p>
+                            <a class="inter-bold" href="/help">Contact support -></a>
+                        </section>
+                    </aside>
+                </div>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+</body>
+</html>

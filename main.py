@@ -1,10 +1,13 @@
 from flask import Flask, render_template, jsonify, request, session, redirect, abort, render_template_string
 from database import db
 import json
+from datetime import datetime, timedelta
 
 from core.auth import registerAuth
 from core.posts import registerPosts
 from core.community import registerCommunity
+from core.membership import registerMembership
+from core.plans import registerPlans
 
 app = Flask(__name__)
 app.secret_key = 'tokafitness 100% secure key'
@@ -14,9 +17,30 @@ def renderRoot():
     if not session.get("username", None):
         return redirect("/login")
 
+    userID = session.get('user_id')
+
+    # find this week's monday and get every workout done since then
+    today = datetime.now()
+    monday = today - timedelta(days=today.weekday())
+    workouts = db.getWorkoutsSince(userID, monday.strftime("%Y-%m-%d"))
+
+    # which days of the week had a workout (0 = Monday)
+    doneDays = []
+    for workout in workouts:
+        day = datetime.strptime(workout['completed_at'][:10], "%Y-%m-%d").weekday()
+        doneDays.append(day)
+
+    # the weekly target comes from the user's plan, 4 if they don't have one yet
+    plan = db.getPlan(userID)
+    weeklyTarget = plan['sessions'] if plan else 4
+
     return render_template(
         "index.html",
-        username=session.get('username', 'Guest')
+        username=session.get('username', 'Guest'),
+        workouts_done=len(workouts),
+        weekly_target=weeklyTarget,
+        done_days=doneDays,
+        today=today.weekday()
     )
 
 @app.route("/community")
@@ -141,6 +165,8 @@ def getUserGoals():
 registerAuth(app)
 registerPosts(app)
 registerCommunity(app)
+registerMembership(app)
+registerPlans(app)
 
 @app.errorhandler(404)
 def notfound(e): # function to handle not existant urls

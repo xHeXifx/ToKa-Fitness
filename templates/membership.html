@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness - Membership</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
+</head>
+<body>
+    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
+
+    <div class="page">
+        <site-sidebar pageNum="5"></site-sidebar>
+
+        <div class="content-area">
+            <main class="membership-page">
+                <p class="sidenote">YOUR WELLBEING / MEMBERSHIP</p>
+                <h1 class="inter-bold">A little more in your corner</h1>
+                <p class="membership-subtitle">Keep the essentials free. Go further when you'   re ready.</p>
+
+                <p class="membership-fineprint">Illustrative pricing for this design. Final packages and prices to be confirmed.</p>
+
+                <div class="billing-toggle">
+                    <button type="button" class="billing-option inter-bold active" data-billing="monthly">Monthly</button>
+                    <button type="button" class="billing-option inter-bold" data-billing="yearly">Yearly · £{{ prices.yearly }} / year</button>
+                </div>
+
+                <section class="plan-grid">
+                    <article class="plan-card">
+                        <p class="plan-eyebrow inter-bold">TOKA FREE</p>
+                        <h2 class="inter-bold">Your essentials, always.</h2>
+                        <p class="plan-price"><span class="inter-bold">£0</span><span class="plan-period">/ forever</span></p>
+                        <p class="plan-blurb">A solid foundation for everyday wellbeing.</p>
+                        <ul class="plan-features">
+                            <li>Custom workout & meal plans</li>
+                            <li>Workout and nutrition tracking</li>
+                            <li>Community posts, questions & support</li>
+                            <li>All accessibility tools</li>
+                        </ul>
+                        {% if membership %}
+                            <p class="plan-button plan-button-muted inter-bold">Included with Plus</p>
+                        {% else %}
+                            <p class="plan-button plan-button-muted inter-bold">Your current plan</p>
+                        {% endif %}
+                    </article>
+
+                    <article class="plan-card plan-card-plus">
+                        <p class="plan-eyebrow inter-bold">TOKA PLUS</p>
+                        <h2 class="inter-bold">More support. More possibilities.</h2>
+                        <p class="plan-price">
+                            <span class="inter-bold" id="plus-price">£{{ prices.monthly }}</span>
+                            <span class="plan-period" id="plus-period">/ month</span>
+                        </p>
+                        <p class="plan-blurb" id="plus-blurb">Billed monthly. Cancel whenever you need.</p>
+                        <ul class="plan-features">
+                            <li>Everything in ToKa Free</li>
+                            <li>New trainer-led training programmes</li>
+                            <li>New in-depth nutrition guides</li>
+                            <li>Member Q&As with the ToKa team</li>
+                        </ul>
+                        {% if membership %}
+                            <a class="plan-button plan-button-lime inter-bold" href="/membership/manage">Manage membership -></a>
+                        {% else %}
+                            <a class="plan-button plan-button-lime inter-bold" id="choose-plus" href="/membership/checkout?billing=monthly">Choose Plus -></a>
+                        {% endif %}
+                    </article>
+                </section>
+
+                <div class="guides-heading">
+                    <h2 class="inter-bold">Good advice, wherever you start.</h2>
+                    <a class="inter-bold" href="/plans">Browse all guides -></a>
+                </div>
+
+                <section class="guide-grid" aria-label="Guides">
+                    <a class="guide-card guide-card-free" href="/plans">
+                        <p class="plan-eyebrow inter-bold">FREE GUIDE</p>
+                        <h3 class="inter-bold">A stronger start</h3>
+                        <p>The foundations of a sustainable gym routine.</p>
+                    </a>
+                    <a class="guide-card guide-card-plus" href="/plans">
+                        <p class="plan-eyebrow inter-bold">NEW · PLUS GUIDE</p>
+                        <h3 class="inter-bold">Build your next chapter</h3>
+                        <p>A structured progression for your next 8 weeks.</p>
+                    </a>
+                </section>
+
+                <p class="membership-reassurance">Already-free content stays free. No pressure to upgrade. Your plans and accessibility settings stay yours.</p>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    <script>
+        const prices = { monthly: {{ prices.monthly }}, yearly: {{ prices.yearly }} };
+        const billingButtons = document.querySelectorAll('.billing-option');
+
+        billingButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const billing = button.dataset.billing;
+
+                billingButtons.forEach((b) => b.classList.remove('active'));
+                button.classList.add('active');
+
+                document.getElementById('plus-price').textContent = '£' + prices[billing];
+                document.getElementById('plus-period').textContent = billing === 'yearly' ? '/ year' : '/ month';
+                document.getElementById('plus-blurb').textContent = 'Billed ' + billing + '. Cancel whenever you need.';
+
+                const choosePlus = document.getElementById('choose-plus');
+                if (choosePlus) {
+                    choosePlus.href = '/membership/checkout?billing=' + billing;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

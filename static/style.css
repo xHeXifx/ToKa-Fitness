@@ -430,6 +430,15 @@ site-footer {
     height: 43px;
 }
 
+.week-days div.today {
+    outline: 2px solid #1b2f29;
+}
+
+.week-days div.done {
+    color: #D5F45A;
+    background-color: #1b2f29;
+}
+
 .sidenote {
     color: #526358;
     font-weight: normal;
@@ -1476,4 +1485,1015 @@ html[data-a11y-tint="sage"] .accessibility-preview-card {
     color: #20251f;
     font: 700 13px Arial, sans-serif;
     cursor: pointer;
+}
+
+/* ---------------- Membership (pages 06-08) ---------------- */
+
+.membership-page {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 32px 40px 28px;
+    overflow-y: auto;
+    color: #1b2f29;
+    background: #f6f7f2;
+}
+
+.membership-page > h1 {
+    margin: 8px 0 0;
+    font-size: 40px;
+    line-height: 1.1;
+}
+
+.membership-subtitle {
+    margin: 8px 0 0;
+    color: #4b5e56;
+    font-size: 16px;
+}
+
+.membership-fineprint {
+    margin: 40px 0 16px;
+    color: #4b5e56;
+    font-size: 12px;
+}
+
+.membership-page a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.membership-page a:hover {
+    text-decoration: underline;
+}
+
+/* Shared card + buttons */
+
+.membership-card {
+    border-radius: 16px;
+    background: #ffffff;
+    padding: 24px;
+}
+
+.membership-card-dark {
+    color: #f6f9f4;
+    background: #1b2f29;
+}
+
+.plan-eyebrow,
+.step-label {
+    margin: 0;
+    color: #4b5e56;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+}
+
+.membership-card-dark .plan-eyebrow,
+.plan-card-plus .plan-eyebrow {
+    color: #d4f95c;
+}
+
+.plan-button {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.membership-page a.plan-button:hover {
+    text-decoration: none;
+    filter: brightness(0.97);
+}
+
+.plan-button-lime {
+    color: #1b2f29;
+    background: #d4f95c;
+}
+
+.plan-button-muted {
+    color: #1b2f29;
+    background: #e5e9e0;
+}
+
+.plan-button-dark {
+    color: #f6f9f4;
+    background: #1b2f29;
+}
+
+/* 06 - Membership */
+
+.billing-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 386px;
+    max-width: 100%;
+    margin: 0 0 24px auto;
+    padding: 4px;
+    border-radius: 8px;
+    background: #e5e9e0;
+}
+
+.billing-option {
+    height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 6px;
+    text-align: left;
+    color: #4b5e56;
+    background: transparent;
+    font-size: 13px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.billing-option.active {
+    color: #1b2f29;
+    background: #ffffff;
+    font-weight: bold;
+}
+
+.billing-option.active::after {
+    content: " ✓";
+}
+
+.plan-grid,
+.guide-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.plan-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: #ffffff;
+    padding: 28px 24px 24px;
+}
+
+.plan-card-plus {
+    color: #f6f9f4;
+    background: #1b2f29;
+}
+
+.plan-card h2 {
+    margin: 16px 0 0;
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 26px;
+    margin: 16px 0 0;
+}
+
+.plan-price > span:first-child {
+    font-size: 48px;
+    line-height: 1;
+}
+
+.plan-period {
+    font-size: 15px;
+    color: inherit;
+    opacity: 0.8;
+}
+
+.plan-blurb {
+    margin: 16px 0 0;
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.plan-features {
+    margin: 20px 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-features li {
+    position: relative;
+    padding: 8px 0 8px 26px;
+    font-size: 15px;
+}
+
+.plan-features li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    font-size: 13px;
+}
+
+.plan-card .plan-button {
+    margin-top: auto;
+}
+
+.guides-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 40px 0 20px;
+}
+
+.guides-heading h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.guides-heading a {
+    margin-right: 56px;
+    font-size: 13px;
+}
+
+.guide-card {
+    display: block;
+    min-height: 130px;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.membership-page a.guide-card:hover {
+    text-decoration: none;
+    filter: brightness(0.98);
+}
+
+.guide-card-free {
+    background: #e5eddb;
+}
+
+.guide-card-plus {
+    background: #faefd2;
+}
+
+.guide-card .plan-eyebrow {
+    font-size: 10px;
+}
+
+.guide-card h3 {
+    margin: 12px 0 0;
+    font-size: 22px;
+}
+
+.guide-card p:last-child {
+    margin: 18px 0 0;
+    color: #4b5e56;
+    font-size: 13px;
+}
+
+.membership-reassurance {
+    margin: 36px 0 0;
+    color: #4b5e56;
+    font-size: 13px;
+}
+
+/* 07 - Checkout */
+
+.back-link {
+    display: inline-block;
+    margin: 40px 0 24px;
+    color: #4b5e56;
+    font-size: 13px;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    gap: 24px;
+    align-items: start;
+}
+
+.step-gap {
+    margin-top: 40px;
+}
+
+.field-label {
+    display: block;
+    margin: 0 0 8px;
+    color: #1b2f29;
+    font-size: 12px;
+}
+
+.form-error {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    color: #b3261e;
+    background: #fbe9e7;
+    font-size: 14px;
+}
+
+.field-input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    margin: 0 0 24px;
+    padding: 0 14px;
+    border: 1px solid #e5e9e0;
+    border-radius: 6px;
+    color: #1b2f29;
+    background: #f1f2ed;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.card-heading h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.card-heading p {
+    margin: 0 70px 0 0;
+    font-size: 12px;
+}
+
+.checkout-security {
+    max-width: 310px;
+    margin: 8px 0 40px;
+    color: #4b5e56;
+    font-size: 13px;
+}
+
+.checkout-side {
+    display: grid;
+    gap: 24px;
+}
+
+.summary-plan {
+    margin: 24px 0 0;
+    font-size: 30px;
+}
+
+.summary-billing {
+    margin: 8px 0 0;
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.membership-page a.summary-link {
+    display: inline-block;
+    margin-top: 16px;
+    color: #d4f95c;
+    font-size: 13px;
+}
+
+.membership-card-dark hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid rgba(246, 249, 244, 0.2);
+}
+
+.summary-due {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 24px;
+}
+
+.summary-due p {
+    margin: 0;
+    font-size: 16px;
+}
+
+.summary-due .summary-amount {
+    font-size: 26px;
+}
+
+.summary-small {
+    margin: 16px 0 0;
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.summary-renew {
+    margin: 28px 0 0;
+    font-size: 14px;
+}
+
+.consent-card {
+    padding: 28px 24px;
+}
+
+.check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.check-row input {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: #1b2f29;
+}
+
+.consent-link {
+    display: inline-block;
+    margin-left: 38px;
+    font-size: 12px;
+}
+
+.checkout-reassurance {
+    margin: -12px 0 0;
+    color: #4b5e56;
+    font-size: 12px;
+}
+
+/* 08 - Manage subscription */
+
+.manage-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 448px);
+    gap: 24px;
+    align-items: start;
+    margin-top: 36px;
+}
+
+.manage-main,
+.manage-side {
+    display: grid;
+    gap: 24px;
+}
+
+.manage-plan-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.manage-plan {
+    margin: 0;
+    font-size: 30px;
+}
+
+.status-pill {
+    padding: 8px 28px;
+    border-radius: 999px;
+    background: #e5eddb;
+    font-size: 11px;
+}
+
+.manage-price {
+    margin: 12px 0 0;
+    font-size: 21px;
+}
+
+.manage-next {
+    margin: 16px 0 0;
+    color: #4b5e56;
+    font-size: 14px;
+}
+
+.manage-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e9e0;
+}
+
+.manage-toggle-row p {
+    margin: 0;
+}
+
+.manage-small {
+    margin: 8px 0 0;
+    color: #4b5e56;
+    font-size: 12px;
+}
+
+.manage-card-title {
+    margin: 16px 0 0;
+    font-size: 21px;
+}
+
+.membership-card > .manage-card-title:first-child {
+    margin-top: 0;
+}
+
+.billing-table {
+    width: 100%;
+    margin: 20px 0 24px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.billing-table th {
+    padding: 0 0 12px;
+    border-bottom: 1px solid #e5e9e0;
+    text-align: left;
+    color: #4b5e56;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.billing-table td {
+    padding: 22px 0 0;
+    vertical-align: top;
+}
+
+.billing-detail {
+    display: block;
+    margin-top: 14px;
+    color: #4b5e56;
+    font-size: 12px;
+}
+
+.membership-card .sidenote {
+    margin: 0;
+    font-size: 11px;
+}
+
+.cancel-card {
+    border: 1px solid #e6d3c4;
+    padding: 28px;
+}
+
+.cancel-eyebrow {
+    margin: 0;
+    color: #8a5a35;
+    font-size: 11px;
+}
+
+.cancel-card h2 {
+    margin: 20px 0 0;
+    font-size: 30px;
+}
+
+.cancel-question {
+    margin: 20px 0 0;
+    font-size: 16px;
+}
+
+.cancel-copy {
+    margin: 24px 0 0;
+    font-size: 16px;
+    max-width: 280px;
+}
+
+.cancel-note {
+    margin: 36px 0 32px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #eef1e8;
+}
+
+.cancel-note p {
+    margin: 0;
+    font-size: 16px;
+}
+
+.cancel-note p + p {
+    margin-top: 16px;
+    color: #4b5e56;
+    font-size: 14px;
+    max-width: 280px;
+}
+
+.cancel-card .manage-small {
+    margin: 0 0 24px;
+}
+
+.cancel-card .plan-button + .plan-button,
+.cancel-card form + .plan-button {
+    margin-top: 12px;
+}
+
+.help-card {
+    background: #e5eddb;
+    padding: 28px;
+}
+
+.help-card h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.help-card p {
+    margin: 16px 0 24px;
+    color: #4b5e56;
+    font-size: 16px;
+    max-width: 300px;
+}
+
+.help-card a {
+    font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+    .plan-grid,
+    .guide-grid,
+    .checkout-layout,
+    .manage-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .membership-page {
+        padding: 16px;
+    }
+
+    .membership-page > h1 {
+        font-size: 30px;
+    }
+
+    .billing-toggle {
+        margin-left: 0;
+    }
+
+    .field-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .guides-heading {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+.checkout-layout .step-label,
+.edit-main > .step-label {
+    margin-bottom: 20px;
+}
+
+/* ---------------- My plans (pages 02-03) ---------------- */
+
+.plan-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 36px;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: #e5eddb;
+}
+
+.plan-banner h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.plan-banner p {
+    margin: 12px 0 0;
+    color: #4b5e56;
+    font-size: 14px;
+    white-space: pre;
+}
+
+.plan-banner a {
+    width: 152px;
+    padding: 14px 16px;
+    border-radius: 6px;
+    background: #d4f95c;
+    font-size: 14px;
+}
+
+.week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 32px 0 20px;
+}
+
+.week-nav-arrows {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.week-nav-arrows a {
+    font-size: 22px;
+}
+
+.week-nav h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.week-nav p {
+    margin: 0 72px 0 0;
+    color: #4b5e56;
+    font-size: 13px;
+}
+
+.day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 18px;
+}
+
+.day-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 16px;
+}
+
+.membership-page a.day-card:hover {
+    text-decoration: none;
+    outline: 1px solid #d3dad0;
+}
+
+.day-card.active {
+    color: #f6f9f4;
+    background: #1b2f29;
+}
+
+.day-type {
+    color: #4b5e56;
+    font-size: 11px;
+}
+
+.day-card.active .day-type {
+    color: #d4f95c;
+}
+
+.day-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 36px 0 20px;
+}
+
+.day-heading h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.day-heading p {
+    margin: 0 166px 0 0;
+    color: #4b5e56;
+    font-size: 14px;
+}
+
+.plan-day-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.plan-day-grid .step-label {
+    font-size: 11px;
+}
+
+.plan-card-title {
+    margin: 20px 0 0;
+    font-size: 28px;
+}
+
+.plan-card-meta {
+    margin: 12px 0 0;
+    color: #4b5e56;
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+
+.exercise-table {
+    width: 100%;
+    margin: 16px 0 32px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.exercise-table td {
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e9e0;
+}
+
+.exercise-table td:nth-child(2) {
+    width: 100px;
+    color: #4b5e56;
+}
+
+.exercise-table td:nth-child(3) {
+    width: 80px;
+    color: #4b5e56;
+}
+
+.recovery-copy {
+    margin: 24px 0 0;
+    max-width: 360px;
+    font-size: 15px;
+}
+
+.nutrition-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.nutrition-heading a {
+    margin-right: 24px;
+    font-size: 12px;
+}
+
+.meal-row {
+    display: grid;
+    grid-template-columns: 98px 1fr 92px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e9e0;
+    font-size: 14px;
+}
+
+.meal-row:last-child {
+    border-bottom: 0;
+}
+
+.meal-row p {
+    margin: 0;
+}
+
+.meal-time,
+.meal-kcal {
+    color: #4b5e56;
+    font-size: 12px;
+}
+
+.meal-type {
+    margin-bottom: 6px !important;
+    color: #4b5e56;
+    font-size: 11px;
+}
+
+.plans-note {
+    margin: 20px 0 0;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background: #ebede6;
+    color: #4b5e56;
+    font-size: 11px;
+    white-space: pre-wrap;
+}
+
+/* Edit plan */
+
+.edit-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 364px);
+    gap: 24px;
+    align-items: start;
+}
+
+.edit-workout-title {
+    margin: 12px 0 0;
+    font-size: 21px;
+}
+
+.exercise-edit-row {
+    display: grid;
+    grid-template-columns: 1fr 68px 68px 110px 24px;
+    gap: 22px;
+    align-items: center;
+}
+
+.exercise-edit-row .field-input {
+    margin-bottom: 14px;
+}
+
+.exercise-edit-head {
+    margin-top: 24px;
+}
+
+.exercise-edit-head p {
+    margin: 0 0 10px;
+    color: #4b5e56;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.remove-exercise {
+    margin-bottom: 14px;
+    border: 0;
+    background: none;
+    color: #4b5e56;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.add-exercise {
+    margin-top: 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1b2f29;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.edit-footnote {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+}
+
+.edit-footnote .sidenote {
+    margin: 0;
+    font-size: 12px;
+}
+
+.edit-side {
+    display: grid;
+    gap: 24px;
+}
+
+.nutrition-card {
+    background: #e5eddb;
+}
+
+.nutrition-card h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.nutrition-blurb {
+    max-width: 180px;
+    margin: 12px 0 32px;
+    color: #4b5e56;
+    font-size: 14px;
+}
+
+.nutrition-card .field-input {
+    background: #ffffff;
+}
+
+.nutrition-card .sidenote {
+    margin: 8px 0 0;
+    font-size: 12px;
+}
+
+.life-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 230px;
+}
+
+.life-card h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.life-card p {
+    margin: 20px 0 24px;
+    font-size: 14px;
+}
+
+.life-card a {
+    margin-top: auto;
+    color: #d4f95c;
+    font-size: 12px;
+}
+
+.edit-actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+.edit-actions .plan-button {
+    width: 208px;
+}
+
+@media (max-width: 1100px) {
+    .plan-day-grid,
+    .edit-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .day-strip {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .day-heading p {
+        margin-right: 0;
+    }
 }

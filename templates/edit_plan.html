@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToKa Fitness - Edit Plan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
+</head>
+<body>
+    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
+
+    <div class="page">
+        <site-sidebar pageNum="2"></site-sidebar>
+
+        <div class="content-area">
+            <main class="membership-page">
+                <p class="sidenote">YOUR WELLBEING / MY PLANS / EDIT</p>
+                <h1 class="inter-bold">Make your plan yours</h1>
+                <p class="membership-subtitle">A routine that fits your life, not the other way around.</p>
+                <a class="back-link" href="/plans?day={{ day }}"><- Back to my plans</a>
+
+                {% if error %}
+                    <p class="form-error">{{ error }}</p>
+                {% endif %}
+
+                <form class="edit-layout" method="post" action="/plans/edit?day={{ day }}">
+                    <section class="membership-card edit-main">
+                        <p class="step-label inter-bold">PLAN DETAILS</p>
+
+                        <label class="field-label" for="name">Plan name</label>
+                        <input class="field-input" id="name" name="name" value="{{ plan.name }}">
+
+                        <div class="field-row">
+                            <div>
+                                <label class="field-label" for="goal">Your goal</label>
+                                <select class="field-input" id="goal" name="goal">
+                                    {% for goal in goals %}
+                                        <option {% if goal == plan.goal %}selected{% endif %}>{{ goal }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="sessions">Weekly sessions</label>
+                                <select class="field-input" id="sessions" name="sessions">
+                                    {% for count in session_options %}
+                                        <option value="{{ count }}" {% if count == plan.sessions %}selected{% endif %}>{{ count }} sessions</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <h2 class="inter-bold edit-workout-title">Workout</h2>
+
+                        {% if is_training %}
+                            <p class="plan-card-meta">{{ day_name }}  ·  {{ workout }}</p>
+
+                            <div class="exercise-edit-row exercise-edit-head">
+                                <p>EXERCISE</p>
+                                <p>SETS</p>
+                                <p>REPS</p>
+                                <p>WEIGHT (KG)</p>
+                            </div>
+
+                            <div id="exercise-list">
+                                {% for exercise in exercises %}
+                                    <div class="exercise-edit-row">
+                                        <input class="field-input" name="exercise_name" value="{{ exercise.exercise_name }}" aria-label="Exercise">
+                                        <input class="field-input" name="sets" value="{{ exercise.sets }}" aria-label="Sets">
+                                        <input class="field-input" name="reps" value="{{ exercise.reps }}" aria-label="Reps">
+                                        <input class="field-input" name="weight" value="{{ '%g' % exercise.weight }}" aria-label="Weight in kg">
+                                        <button type="button" class="remove-exercise" aria-label="Remove exercise">✕</button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <button type="button" class="add-exercise inter-bold" id="add-exercise">+ Add an exercise</button>
+                        {% else %}
+                            <p class="plan-card-meta">{{ day_name }} is a recovery day, so there's no workout to edit. Pick a training day on My plans to edit its exercises.</p>
+                        {% endif %}
+
+                        <div class="edit-footnote">
+                            <p class="sidenote">Your changes only apply to this plan.</p>
+                            <p class="sidenote" id="unsaved" hidden>Unsaved changes</p>
+                        </div>
+                    </section>
+
+                    <aside class="edit-side">
+                        <section class="membership-card nutrition-card">
+                            <h2 class="inter-bold">Nutrition</h2>
+                            <p class="nutrition-blurb">Keep your meals aligned with your training.</p>
+
+                            <label class="field-label" for="eating_preference">Eating preference</label>
+                            <select class="field-input" id="eating_preference" name="eating_preference">
+                                {% for preference in eating_preferences %}
+                                    <option {% if preference == plan.eating_preference %}selected{% endif %}>{{ preference }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <label class="field-label" for="kcal_target">Daily energy target (kcal)</label>
+                            <input class="field-input" id="kcal_target" name="kcal_target" value="{{ plan.kcal_target }}">
+
+                            <label class="field-label" for="dinner_choice">Dinner choice</label>
+                            <select class="field-input" id="dinner_choice" name="dinner_choice">
+                                {% for dinner in dinners %}
+                                    <option {% if dinner == plan.dinner_choice %}selected{% endif %}>{{ dinner }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <p class="sidenote">Swap a meal to suit your tastes. Your daily targets stay visible in My plans.</p>
+                        </section>
+
+                        <section class="membership-card membership-card-dark life-card">
+                            <h2 class="inter-bold">Leave room for life.</h2>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
+                            <a class="inter-bold" href="/help">Need help? Talk to a trainer -></a>
+                        </section>
+                    </aside>
+
+                    <div class="edit-actions">
+                        <a class="plan-button plan-button-muted inter-bold" href="/plans?day={{ day }}">Discard changes</a>
+                        <button type="submit" class="plan-button plan-button-lime inter-bold">Save changes -></button>
+                    </div>
+                </form>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
+
+    <template id="exercise-row-template">
+        <div class="exercise-edit-row">
+            <input class="field-input" name="exercise_name" placeholder="Exercise name" aria-label="Exercise">
+            <input class="field-input" name="sets" value="3" aria-label="Sets">
+            <input class="field-input" name="reps" value="10" aria-label="Reps">
+            <input class="field-input" name="weight" value="0" aria-label="Weight in kg">
+            <button type="button" class="remove-exercise" aria-label="Remove exercise">✕</button>
+        </div>
+    </template>
+
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    <script>
+        const form = document.querySelector('.edit-layout');
+        const exerciseList = document.getElementById('exercise-list');
+        const addButton = document.getElementById('add-exercise');
+
+        function showUnsaved() {
+            document.getElementById('unsaved').hidden = false;
+        }
+
+        form.addEventListener('input', showUnsaved);
+
+        // exercise list only exists on training days
+        if (exerciseList) {
+            addButton.addEventListener('click', () => {
+                const template = document.getElementById('exercise-row-template');
+                exerciseList.appendChild(template.content.cloneNode(true));
+                showUnsaved();
+            });
+
+            exerciseList.addEventListener('click', (event) => {
+                if (event.target.classList.contains('remove-exercise')) {
+                    event.target.parentElement.remove();
+                    showUnsaved();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

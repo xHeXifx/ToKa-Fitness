@@ -11,7 +11,7 @@
     <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
 </head>
 <body>
-    <site-header username="{{ username }}"></site-header>
+    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
 
     <div class="page">
         <site-sidebar pageNum="1"></site-sidebar>
@@ -31,17 +31,13 @@
             <aside class="overview-week" style="position: relative;">
                 <p style="color: #526358">YOUR WEEK, SO FAR</p>
 
-                <h1>[x] of [x]</h1>
+                <h1>{{ workouts_done }} of {{ weekly_target }}</h1>
                 <p>workouts completed</p>
 
                 <div class="week-days">
-                    <div class="div1">M</div>
-                    <div class="div2">T</div>
-                    <div class="div3">W</div>
-                    <div class="div4">T</div>
-                    <div class="div5">F</div>
-                    <div class="div6">S</div>
-                    <div class="div7">S</div>
+                    {% for letter in ['M', 'T', 'W', 'T', 'F', 'S', 'S'] %}
+                        <div class="{% if loop.index0 in done_days %}done{% endif %} {% if loop.index0 == today %}today{% endif %}">{{ letter }}</div>
+                    {% endfor %}
                 </div>
     
                 <p class="sidenote" style="position: absolute; bottom: 0;">Lorem ipsum dolor sit amet</p>

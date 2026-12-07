@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 from time import time as timestamp
 import hashlib
 import json
@@ -79,6 +80,43 @@ CREATE TABLE IF NOT EXISTS post_replies (
     user_id INTEGER NOT NULL,
     content TEXT NOT NULL,
     likes INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS memberships (
+    user_id INTEGER PRIMARY KEY,
+    billing TEXT NOT NULL,
+    auto_renew INTEGER NOT NULL DEFAULT 1,
+    card_last4 TEXT NOT NULL,
+    card_expiry TEXT NOT NULL,
+    renews_on TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    paid_on TEXT NOT NULL,
+    amount TEXT NOT NULL,
+    description TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS plans (
+    user_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    goal TEXT NOT NULL,
+    sessions INTEGER NOT NULL,
+    eating_preference TEXT NOT NULL,
+    kcal_target INTEGER NOT NULL,
+    dinner_choice TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS plan_exercises (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    day INTEGER NOT NULL,
+    exercise_name TEXT NOT NULL,
+    sets INTEGER NOT NULL,
+    reps INTEGER NOT NULL,
+    weight REAL NOT NULL DEFAULT 0
 );
 """
 
@@ -366,7 +404,120 @@ class Database:
         ).fetchall()
 
         return goals
-    
+    def getMembership(self, user_id):
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        row = cur.execute("SELECT * FROM memberships WHERE user_id = ?", (user_id,)).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
+
+    def addMembership(self, user_id, billing, card_last4, card_expiry, renews_on, amount):
+        """Adds a membership and saves the first payment.
+        Only the last 4 digits of the card are saved, never the full number."""
+        cur = self.con.cursor()
+
+        cur.execute("""
+            INSERT INTO memberships (user_id, billing, card_last4, card_expiry, renews_on)
+            VALUES (?, ?, ?, ?, ?)
+        """, (user_id, billing, card_last4, card_expiry, renews_on))
+
+        cur.execute("""
+            INSERT INTO payments (user_id, paid_on, amount, description)
+            VALUES (?, ?, ?, ?)
+        """, (user_id, datetime.now().strftime("%d %B %Y"), amount, f"{billing.capitalize()} ToKa Plus membership"))
+
+        self.con.commit()
+
+    def toggleAutoRenew(self, user_id):
+        self.con.execute("UPDATE memberships SET auto_renew = NOT auto_renew WHERE user_id = ?", (user_id,))
+        self.con.commit()
+
+    def cancelMembership(self, user_id):
+        self.con.execute("DELETE FROM memberships WHERE user_id = ?", (user_id,))
+        self.con.commit()
+
+    def getPayments(self, user_id):
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        rows = cur.execute("SELECT * FROM payments WHERE user_id = ? ORDER BY id DESC", (user_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def getPlan(self, user_id):
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        row = cur.execute("SELECT * FROM plans WHERE user_id = ?", (user_id,)).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
+
+    def createPlan(self, user_id):
+        """Gives a user the starter plan shown in the design."""
+        self.con.execute("""
+            INSERT INTO plans (user_id, name, goal, sessions, eating_preference, kcal_target, dinner_choice)
+            VALUES (?, 'Build strength, feel balanced', 'Build strength', 4, 'Balanced', 2200, 'Chicken & grain bowl')
+        """, (user_id,))
+        self.con.commit()
+
+    def updatePlan(self, user_id, data):
+        self.con.execute("""
+            UPDATE plans
+            SET name = ?, goal = ?, sessions = ?, eating_preference = ?, kcal_target = ?, dinner_choice = ?
+            WHERE user_id = ?
+        """, (
+            data['name'],
+            data['goal'],
+            data['sessions'],
+            data['eating_preference'],
+            data['kcal_target'],
+            data['dinner_choice'],
+            user_id
+        ))
+        self.con.commit()
+
+    def getExercises(self, user_id, day):
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        rows = cur.execute(
+            "SELECT * FROM plan_exercises WHERE user_id = ? AND day = ? ORDER BY id",
+            (user_id, day)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def setExercises(self, user_id, day, exercises):
+        """Replaces all exercises for one day of the week (0 = Monday).
+        exercises is a list of (name, sets, reps, weight)"""
+        cur = self.con.cursor()
+
+        cur.execute("DELETE FROM plan_exercises WHERE user_id = ? AND day = ?", (user_id, day))
+
+        for name, sets, reps, weight in exercises:
+            cur.execute("""
+                INSERT INTO plan_exercises (user_id, day, exercise_name, sets, reps, weight)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (user_id, day, name, sets, reps, weight))
+
+        self.con.commit()
+
+    def getWorkoutsSince(self, user_id, date):
+        """Gets completed workouts on or after date (YYYY-MM-DD)"""
+        cur = self.con.cursor()
+        cur.row_factory = sqlite3.Row
+
+        rows = cur.execute(
+            "SELECT * FROM completed_workouts WHERE user_id = ? AND DATE(completed_at) >= ?",
+            (user_id, date)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
 db = Database()
 
 if __name__ == "__main__":

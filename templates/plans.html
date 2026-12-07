@@ -5,17 +5,108 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ToKa Fitness - My Plans</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
     <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
 </head>
 <body>
-    <site-header username="{{ username }}"></site-header>
+    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
 
     <div class="page">
-        <site-sidebar></site-sidebar>
+        <site-sidebar pageNum="2"></site-sidebar>
 
         <div class="content-area">
-            <main class="plans">
-                
+            <main class="membership-page">
+                <p class="sidenote">YOUR WELLBEING / MY PLANS</p>
+                <h1 class="inter-bold">Your plans</h1>
+                <p class="membership-subtitle">Training and nutrition, working together.</p>
+
+                <section class="plan-banner">
+                    <div>
+                        <h2 class="inter-bold">{{ plan.name }}</h2>
+                        <p>4-week plan  /  {{ plan.sessions }} sessions a week  /  {{ plan.eating_preference }} nutrition</p>
+                    </div>
+                    <a class="inter-bold" href="/plans/edit?day={{ day }}">Edit plan ↗</a>
+                </section>
+
+                <div class="week-nav">
+                    <div class="week-nav-arrows">
+                        {% if week > 1 %}
+                            <a href="/plans?week={{ week - 1 }}&day={{ day }}" aria-label="Previous week">&larr;</a>
+                        {% endif %}
+                        <h2 class="inter-bold">{{ week_label }}</h2>
+                        {% if week < 4 %}
+                            <a href="/plans?week={{ week + 1 }}&day={{ day }}" aria-label="Next week">&rarr;</a>
+                        {% endif %}
+                    </div>
+                    <p>Week {{ week }} of 4</p>
+                </div>
+
+                <div class="day-strip">
+                    {% for d in days %}
+                        <a class="day-card {% if loop.index0 == day %}active{% endif %}" href="/plans?week={{ week }}&day={{ loop.index0 }}">
+                            <span class="inter-bold">{{ d.label }}</span>
+                            <span class="day-type">{{ d.type }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <div class="day-heading">
+                    <h2 class="inter-bold">{{ day_name }}’s plan</h2>
+                    <p>Your target: {{ "{:,}".format(plan.kcal_target) }} kcal</p>
+                </div>
+
+                <div class="plan-day-grid">
+                    <section class="membership-card">
+                        <p class="step-label inter-bold">01 / TRAINING</p>
+
+                        {% if is_training %}
+                            <h2 class="inter-bold plan-card-title">{{ workout }}</h2>
+                            <p class="plan-card-meta">18:00  ·  45 min  ·  Gym</p>
+
+                            <table class="exercise-table">
+                                {% for exercise in exercises %}
+                                    <tr>
+                                        <td>{{ exercise.exercise_name }}</td>
+                                        <td>{{ exercise.sets }} × {{ exercise.reps }}</td>
+                                        <td>{% if exercise.weight %}{{ "%g" % exercise.weight }} kg{% else %}Bodyweight{% endif %}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td>No exercises yet. Add some in Edit plan.</td></tr>
+                                {% endfor %}
+                            </table>
+
+                            <button class="plan-button plan-button-lime inter-bold">Start workout -></button>
+                        {% else %}
+                            <h2 class="inter-bold plan-card-title">Rest & recover</h2>
+                            <p class="plan-card-meta">No workout today</p>
+                            <p class="recovery-copy">Recovery days are when your body gets stronger. A gentle walk or some light stretching is plenty.</p>
+                        {% endif %}
+                    </section>
+
+                    <section class="membership-card">
+                        <p class="step-label inter-bold">02 / NUTRITION</p>
+
+                        <div class="nutrition-heading">
+                            <h2 class="inter-bold plan-card-title">Fuel your day</h2>
+                            <a class="inter-bold" href="/plans/edit?day={{ day }}">Edit meals ↗</a>
+                        </div>
+
+                        {% for meal in meals %}
+                            <div class="meal-row">
+                                <p class="meal-time">{{ meal.time }}</p>
+                                <div>
+                                    <p class="meal-type">{{ meal.type }}</p>
+                                    <p>{{ meal.name }}</p>
+                                </div>
+                                <p class="meal-kcal">{{ meal.kcal }} kcal</p>
+                            </div>
+                        {% endfor %}
+                    </section>
+                </div>
+
+                <p class="plans-note">Built for your goals. Adjust your plan whenever your routine changes.  •  General guidance, not medical advice.</p>
             </main>
 
             <site-footer></site-footer>
