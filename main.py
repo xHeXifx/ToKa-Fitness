@@ -170,6 +170,6 @@ registerPlans(app)
 
 @app.errorhandler(404)
 def notfound(e): # function to handle not existant urls
-    return render_template('404.html', username=session.get('username', 'Guest'))
+    return render_template('404.html', username=session.get('username', 'Guest'), e=e)
 
 app.run(debug=True)
