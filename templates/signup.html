@@ -3,32 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ToKa Fitness</title>
-    <link rel="stylesheet" href="static/style.css">
+    <title>ToKa Fitness - Sign Up</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
 </head>
 <body>
-    <site-header username="{{ username }}" plan="{{ header_plan }}"></site-header>
+    <site-header username="{{ username }}"></site-header>
 
-    {% if error %}
-        <p class="errormsg">{{ error }}</p>
-    {% endif %}
+    <div class="page">
+        <site-sidebar></site-sidebar>
 
-    <form method="POST">
-        <label>Email Address</label>
-        <input type="email" placeholder="Email" name="email" required>
+        <div class="content-area">
+            <main class="membership-page">
+                <p class="step-label">YOUR ACCOUNT</p>
+                <h1 class="inter-bold">Get started with ToKa</h1>
+                <p class="membership-subtitle">Create an account to save your plans and join the community.</p>
 
-        <label>Your username</label>
-        <input type="text" placeholder="Username" name="username"required>
+                <section class="membership-card auth-card">
+                    {% if error %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endif %}
 
-        <label>Your password</label>
-        <input type="password" placeholder="Password" name="password" required>
+                    <form method="POST">
+                        <label class="field-label" for="email">Email Address</label>
+                        <input class="field-input" id="email" type="email" placeholder="Email" name="email" required>
 
-        <button type="submit">Login</button>
-    </form>
+                        <label class="field-label" for="username">Your username</label>
+                        <input class="field-input" id="username" type="text" placeholder="Username" name="username" required>
 
-    <a href="/login">Already have an account? Login</a>
+                        <label class="field-label" for="password">Your password</label>
+                        <input class="field-input" id="password" type="password" placeholder="Password" name="password" required>
+
+                        <button class="plan-button plan-button-lime" type="submit">Create account</button>
+                    </form>
+
+                    <p class="auth-switch"><a href="/login">Already have an account? Login</a></p>
+                </section>
+            </main>
+
+            <site-footer></site-footer>
+        </div>
+    </div>
 
     <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/footer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
 </body>
 </html>
