@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="251" height="88" viewBox="0 0 251 88">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400&amp;display=swap');
+        .toka { font-family: Arial, sans-serif; font-weight: bold; font-size: 45px; }
+        .fitness { font-family: "Inter", sans-serif; font-weight: normal; font-size: 24px; }
+    </style>
+    <rect width="251" height="88" rx="12" fill="whitesmoke"/>
+    <text x="24" y="60" class="toka">ToKa</text>
+    <text x="147" y="59" class="fitness">Fitness</text>
+</svg>
